@@ -132,6 +132,7 @@
     stack: { title: '선물 쌓기', help: '움직이는 선물이 아래 선물 위에 왔을 때 눌러요.<br>삐져나온 부분은 떨어져요. 딱 맞추면 퍼펙트!', unit: '층', lowerBetter: false, make: Stacker },
     whack: { title: '캐릭터를 잡아라!', help: '눈더미에서 나온 친구들을 빨리 눌러요. (30초)<br>황금 포스는 +3점, 눈덩이를 누르면 -2점! 15초가 지나면 두 마리씩!', unit: '점', lowerBetter: false, make: Whack },
     memory: { title: '메모리 카드', help: '카드 두 장을 뒤집어 같은 그림을 찾아요.<br>빨리 다 맞힐수록 좋은 기록!', unit: '초', lowerBetter: true, make: Memory },
+    rbox: { title: '랜덤박스', help: '선물상자를 열면 1등~8등 중 하나가 나와요!<br><b>딱 1번만</b> 열 수 있으니 두근두근 신중하게!', unit: '', lowerBetter: false, make: RBox, noRecord: true },
     gacha: { title: '산타 가챠', help: '500원을 넣고 손잡이를 돌리면 캡슐이 나와요!<br>캡슐 안에는 0원~5,000원이 들어 있어요. 하루 5번까지!', unit: '원', lowerBetter: false, make: Gacha, noRecord: true }
   };
   var root, area, cur, curId, stats;
@@ -154,7 +155,7 @@
     var g = GAMES[curId], b = getBest(curId);
     setStats(b == null ? '' : '내 최고 기록 <b>' + b + g.unit + '</b>');
     if (g.noRecord) setStats('');
-    var box = el('<div class="g-card"><div class="g-icon">' + (curId === 'gacha' ? MACHINE_MINI : svg(curId === 'stack' ? 'gift' : curId === 'memory' ? 'bora' : curId === 'whack' ? 'kkomi' : 'posu')) + '</div>' +
+    var box = el('<div class="g-card"><div class="g-icon">' + (curId === 'gacha' ? MACHINE_MINI : curId === 'rbox' ? BOX_MINI : svg(curId === 'stack' ? 'gift' : curId === 'memory' ? 'bora' : curId === 'whack' ? 'kkomi' : 'posu')) + '</div>' +
       '<h3>' + g.title + '</h3><p>' + g.help + '</p><button class="big-btn g-start">시작하기</button></div>');
     area.appendChild(box);
     box.querySelector('.g-start').onclick = start;
@@ -536,6 +537,77 @@
     return { stop: function () { clearInterval(timer); } };
   }
 
+  // ================= 02 랜덤박스 =================
+  var BOX_MINI = '<svg viewBox="0 0 100 100"><rect x="14" y="44" width="72" height="48" rx="5" fill="#9B6BD6" stroke="' + OUT + '" stroke-width="4"/>' +
+    '<rect x="8" y="32" width="84" height="16" rx="4" fill="#B197FC" stroke="' + OUT + '" stroke-width="4"/>' +
+    '<rect x="43" y="32" width="14" height="60" fill="#FFD43B" stroke="' + OUT + '" stroke-width="3"/>' +
+    '<path d="M50 32 C34 12 18 18 28 30 Z M50 32 C66 12 82 18 72 30 Z" fill="#FFD43B" stroke="' + OUT + '" stroke-width="4"/>' +
+    '<text x="50" y="80" text-anchor="middle" font-family="Jua, sans-serif" font-size="26" fill="#fff" stroke="' + OUT + '" stroke-width="1.5">?</text></svg>';
+  function RBox(host, ui) {
+    var R = window.SHARED.RANDOMBOX, busy = false, mine = null, stock = null;
+    var html = '<div class="rb-root"><div class="rb-stage">' +
+      '<div class="rb-light"></div>' +
+      '<button class="rb-box" aria-label="랜덤박스 열기">' +
+        '<span class="rb-lid"><span class="rb-bow"></span></span><span class="rb-body"><span class="rb-q">?</span></span>' +
+      '</button>' +
+      '<div class="rb-hint">상자를 눌러서 열어 봐!</div></div>' +
+      '<div class="rb-side"><button class="big-btn light rb-list-btn">상품 목록 보기</button></div>' +
+      '<div class="rb-result"><div class="g-card"><div class="rb-medal"></div><h3 class="rb-title"></h3><div class="rb-prize"></div>' +
+        '<div class="rb-code"></div><p class="rb-guide">이 화면을 선생님께 보여주고 상품을 받아!</p>' +
+        '<div class="g-btns"><button class="big-btn light rb-close">확인</button></div></div></div>' +
+      '<div class="rb-listbox"><div class="g-card"><h3>랜덤박스 상품 목록</h3><table class="gc-odds rb-table"></table><div class="g-btns"><button class="big-btn light rb-list-close">닫기</button></div></div></div>' +
+      '</div>';
+    host.appendChild(el(html));
+    var root = host.querySelector('.rb-root'), $ = function (q) { return root.querySelector(q); };
+    function showMine(anim) {
+      var p = R.prizes[mine.index];
+      $('.rb-medal').textContent = p.rank + '등';
+      $('.rb-medal').style.background = p.color;
+      $('.rb-title').textContent = p.rank === 1 ? '축하해!!! 1등이야!!!' : p.rank <= 3 ? '와, ' + p.rank + '등 당첨!' : p.rank + '등 당첨!';
+      $('.rb-prize').textContent = p.name;
+      $('.rb-code').textContent = '당첨 번호 ' + mine.code;
+      root.classList.add('done', 'show-res');
+      if (anim) {
+        if (p.rank <= 3) { sfx('win'); confetti(document.getElementById('s-game')); if (p.rank === 1) setTimeout(function () { confetti(document.getElementById('s-game')); sfx('win'); }, 900); }
+        else sfx('coin');
+      }
+      ui.stats('결과: <b>' + p.rank + '등</b> ' + p.name);
+    }
+    function table() {
+      $('.rb-table').innerHTML = '<tr><th>등수</th><th>상품</th><th>확률</th><th>남은 수량</th></tr>' + R.prizes.map(function (p, i) {
+        var left = stock ? stock[i] : p.qty;
+        return '<tr' + (left > 0 ? '' : ' class="out"') + '><td><i style="background:' + p.color + '"></i>' + p.rank + '등</td><td>' + p.name + '</td><td>' + p.w + '%</td><td>' + (left > 0 ? left + '개' : '다 나갔어요') + '</td></tr>';
+      }).join('');
+    }
+    CV.api('rboxInfo', CV.who()).then(function (r) {
+      if (!r.ok) return;
+      stock = r.stock; mine = r.mine;
+      if (mine) { showMine(false); root.classList.remove('show-res'); $('.rb-hint').textContent = '이미 열었어! 상자를 누르면 결과를 다시 볼 수 있어.'; }
+      else ui.stats('기회 <b>1</b>번 남았어!');
+    });
+    $('.rb-box').onclick = function () {
+      if (mine) { root.classList.add('show-res'); return; }
+      if (busy) return; busy = true;
+      root.classList.add('shaking'); sfx('drop');
+      $('.rb-hint').textContent = '두근두근…';
+      CV.api('rbox', CV.who()).then(function (r) {
+        setTimeout(function () {
+          root.classList.remove('shaking');
+          if (!r.ok) { busy = false; $('.rb-hint').textContent = r.msg || '다시 눌러 줘!'; return; }
+          mine = r.mine; stock = r.stock;
+          var p = R.prizes[mine.index];
+          root.style.setProperty('--rb', p.color);
+          root.classList.add('opened'); sfx('pop');
+          setTimeout(function () { showMine(true); busy = false; $('.rb-hint').textContent = '상자를 누르면 결과를 다시 볼 수 있어.'; }, 900);
+        }, 1200);
+      }).catch(function () { root.classList.remove('shaking'); busy = false; $('.rb-hint').textContent = '연결이 느려요. 다시 눌러 줘!'; });
+    };
+    $('.rb-close').onclick = function () { root.classList.remove('show-res'); };
+    $('.rb-list-btn').onclick = function () { table(); root.classList.add('show-list'); };
+    $('.rb-list-close').onclick = function () { root.classList.remove('show-list'); };
+    return { stop: function () {} };
+  }
+
   // ================= 05 산타 가챠 =================
   var MACHINE_MINI = '<svg viewBox="0 0 100 120"><circle cx="50" cy="42" r="34" fill="#DFF3FF" stroke="' + OUT + '" stroke-width="4"/>' +
     '<circle cx="36" cy="46" r="8" fill="#FF8FAB" stroke="' + OUT + '" stroke-width="2.5"/><circle cx="56" cy="34" r="8" fill="#FFD43B" stroke="' + OUT + '" stroke-width="2.5"/><circle cx="62" cy="54" r="8" fill="#74C0FC" stroke="' + OUT + '" stroke-width="2.5"/><circle cx="42" cy="26" r="7" fill="#63E6BE" stroke="' + OUT + '" stroke-width="2.5"/>' +
@@ -625,5 +697,5 @@
     return { stop: function () {} };
   }
 
-  window.Games = { machineMini: MACHINE_MINI, open: open, close: close, svg: svg, sfx: sfx, confetti: confetti };
+  window.Games = { machineMini: MACHINE_MINI, boxMini: BOX_MINI, open: open, close: close, svg: svg, sfx: sfx, confetti: confetti };
 })();

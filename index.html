@@ -7,8 +7,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
-<script src="shared.js?v=10"></script>
-<script src="games.js?v=10"></script>
+<script src="shared.js?v=11"></script>
+<script src="games.js?v=11"></script>
 <style>
 :root {
   --red: #C8202F; --red-dark: #8E1220; --cream: #FFF6E4; --paper: #FFF9EC;
@@ -622,6 +622,41 @@ body {
 .gc-res-cap { width: 7cqw; height: 7cqw; border-radius: 50%; margin: 0 auto .6cqw; border: .35cqw solid var(--brown); box-shadow: inset 0 -1.4cqw 0 rgba(0,0,0,.08); animation: capPulse .6s infinite alternate; }
 .gc-again:disabled { filter: grayscale(.8); opacity: .6; }
 
+/* 랜덤박스 */
+.rb-root { position: absolute; inset: 0; background: radial-gradient(circle at 40% 55%, #7A1E2C, #3E0E18); --rb: #FFD43B; }
+.rb-stage { position: absolute; left: 0; right: 30cqw; top: 0; bottom: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2cqw; }
+.rb-box::after { content: ''; position: absolute; left: 50%; bottom: -2.4cqw; width: 30cqw; height: 5cqw; margin-left: -15cqw; border-radius: 50%; background: #B3263A; box-shadow: inset 0 -.8cqw 0 #8A1828, 0 .6cqw 1.4cqw rgba(0,0,0,.4); z-index: -1; }
+.rb-light { position: absolute; left: 50%; top: 46%; width: 26cqw; height: 26cqw; margin: -13cqw 0 0 -13cqw; border-radius: 50%; opacity: 0; z-index: 0;
+  background: radial-gradient(circle, var(--rb), transparent 65%); }
+.rb-root.opened .rb-light { animation: rbLight 1.2s forwards; }
+@keyframes rbLight { 30% { opacity: 1; transform: scale(1.4); } 100% { opacity: .55; transform: scale(1.2); } }
+.rb-box { position: relative; z-index: 1; isolation: isolate; width: 20cqw; height: 18cqw; border: 0; padding: 0; background: none; cursor: pointer; margin-top: 4cqw; }
+.rb-box:hover .rb-body { filter: brightness(1.06); }
+.rb-body { position: absolute; left: 1cqw; right: 1cqw; bottom: 0; height: 12cqw; background: #9B6BD6; border: .4cqw solid var(--brown); border-radius: .8cqw;
+  display: flex; align-items: center; justify-content: center;
+  background-image: linear-gradient(90deg, transparent 42%, #FFD43B 42% 58%, transparent 58%); }
+.rb-q { font-size: 6cqw; color: #fff; text-shadow: 0 .3cqw 0 var(--brown); position: relative; }
+.rb-lid { position: absolute; left: 0; right: 0; top: 2.4cqw; height: 4cqw; background: #B197FC; border: .4cqw solid var(--brown); border-radius: .8cqw; z-index: 2;
+  background-image: linear-gradient(90deg, transparent 42%, #FFD43B 42% 58%, transparent 58%); transition: transform .6s cubic-bezier(.3,1.5,.5,1); }
+.rb-bow { position: absolute; left: 50%; top: -3.6cqw; width: 9cqw; height: 4.4cqw; margin-left: -4.5cqw;
+  background: radial-gradient(ellipse at 25% 60%, #FFD43B 45%, transparent 47%), radial-gradient(ellipse at 75% 60%, #FFD43B 45%, transparent 47%); }
+.rb-root.shaking .rb-box { animation: rbShake .3s 4; }
+@keyframes rbShake { 25% { transform: rotate(-6deg) translateY(-.4cqw); } 75% { transform: rotate(6deg) translateY(-.4cqw); } }
+.rb-root.opened .rb-lid { transform: translate(5cqw, -9cqw) rotate(28deg); }
+.rb-root.done .rb-q { color: var(--rb); }
+.rb-hint { position: relative; z-index: 1; color: #fff; font-size: 1.8cqw; text-shadow: 0 .15cqw .3cqw rgba(0,0,0,.5); margin-top: 4.5cqw; }
+.rb-side { position: absolute; right: 3cqw; top: 50%; transform: translateY(-50%); width: 24cqw; display: flex; flex-direction: column; gap: 1cqw; }
+.rb-result, .rb-listbox { position: absolute; inset: 0; background: rgba(40,10,15,.5); display: none; z-index: 5; }
+.rb-root.show-res .rb-result, .rb-root.show-list .rb-listbox { display: block; animation: fadeIn .25s; }
+.rb-medal { width: 9cqw; height: 9cqw; margin: -6cqw auto .6cqw; border-radius: 50%; border: .4cqw solid var(--brown); color: #fff; font-size: 3cqw;
+  display: flex; align-items: center; justify-content: center; text-shadow: 0 .2cqw 0 rgba(0,0,0,.3); box-shadow: 0 0 0 .5cqw #FFF3C4, 0 0 2cqw rgba(255,212,59,.8); }
+.rb-prize { font-size: 3cqw; color: var(--brown); margin: .2cqw 0 .8cqw; }
+.rb-code { display: inline-block; font-size: 1.8cqw; letter-spacing: .1cqw; background: #FFF3C4; border: .2cqw dashed #C9962B; border-radius: .8cqw; padding: .3cqw 1.4cqw; margin-bottom: .8cqw; }
+.rb-guide { font-size: 1.5cqw !important; color: var(--red); }
+.rb-listbox .g-card { width: 54cqw; }
+.rb-table td, .rb-table th { font-size: 1.4cqw; padding: .35cqw .8cqw; }
+.rb-table tr.out td { color: #B0A090; text-decoration: line-through; }
+
 @media (prefers-reduced-motion: reduce) { .screen.on { animation: none; } .hot { transition: none; } }
 </style>
 </head>
@@ -678,7 +713,9 @@ body {
     <button class="hot" data-game="whack" style="left:68.6%;top:28.7%;width:17%;height:25.3%" aria-label="캐릭터를 잡아라"></button>
     <div class="tile-cover" style="left:15%;top:55.6%;width:17.3%;height:26.1%"><span class="tc-icon" id="gachaTileIcon"></span><span class="tc-name">05 산타 가챠</span></div>
     <button class="hot" data-game="gacha" style="left:15%;top:55.6%;width:17.3%;height:26.1%" aria-label="산타 가챠"></button>
-    <div class="soon" style="left:33%;top:28.7%;width:17.2%;height:25.3%"><span>Coming soon</span></div>
+    <div class="tile-cover" style="left:33%;top:28.7%;width:17.2%;height:25.3%"><span class="tc-icon" id="rboxTileIcon"></span><span class="tc-name">02 랜덤박스</span></div>
+    <button class="hot" data-game="rbox" style="left:33%;top:28.7%;width:17.2%;height:25.3%" aria-label="랜덤박스"></button>
+    <div class="hidden-tag" style="left:41.6%;top:30%;background:linear-gradient(90deg,#E03131,#F76707)">1번만!</div>
     <div class="soon" style="left:33%;top:55.6%;width:17.2%;height:26.1%"><span>Coming soon</span></div>
     <div class="soon" style="left:50.8%;top:55.6%;width:17.1%;height:26.1%"><span>Coming soon</span></div>
     <button class="hot" data-hidden-info="1" style="left:68.6%;top:55.6%;width:17%;height:26.1%" aria-label="사라진 선물 찾기"></button>
@@ -875,7 +912,7 @@ body {
 (function () {
   var S = window.SHARED;
   var V = S.VERSION;
-  var NEED_VERSION = 10;
+  var NEED_VERSION = 11;
   if (V < NEED_VERSION || !window.Games) {
     setTimeout(function () { toast('파일이 일부 예전 버전이야!<br><span style="font-size:1.5cqw">index.html·shared.js·games.js를 같이 올리고 새로고침해 줘.</span>'); }, 800);
   }
@@ -924,6 +961,19 @@ body {
           return ok({ ok: true, student: { name: s.name, grade: s.grade, teacher: s.teacher, points: s.points } });
         }
         if (action === 'gameScore') return ok({ ok: true });
+        if (action === 'rboxInfo') return ok({ ok: true, stock: fakeRboxStock(), mine: fakeRboxMine(d) });
+        if (action === 'rbox') {
+          if (fakeRboxMine(d)) return ok({ ok: false, msg: '랜덤박스는 1번만 열 수 있어!' });
+          var st6 = fakeRboxStock(), i6 = S.rollRandomBox(st6);
+          if (i6 < 0) return ok({ ok: false, msg: '상품이 다 나갔어! 선생님께 말해 줘.' });
+          st6[i6]--;
+          var mine6 = { index: i6, code: 'RB-' + String(Math.floor(1000 + Math.random() * 9000)), time: Date.now() };
+          try {
+            localStorage.setItem('cv-rbox-stock', JSON.stringify(st6));
+            localStorage.setItem('cv-rbox-' + d.name + d.grade + d.teacher, JSON.stringify(mine6));
+          } catch (e) {}
+          return ok({ ok: true, mine: mine6, stock: st6 });
+        }
         if (action === 'gachaInfo') return ok({ ok: true, left: S.GACHA.daily - fakeGachaCount(d) });
         if (action === 'gacha') {
           var stu5 = FAKE_STUDENTS.filter(function (x) { return x.name === d.name && x.grade === d.grade && x.teacher === d.teacher; })[0];
@@ -1004,6 +1054,13 @@ body {
     ['bell', '선생님 감사합니다', '전우진'], ['star', '원하는 고등학교 가기', '홍서아'], ['heart', '우리 반 최고!', '고은우'],
     ['gift', '매일 같이 먹던 간식', '문하린'], ['snow', '나야 힘내!', '양준서']
   ];
+  function fakeRboxStock() {
+    try { var a = JSON.parse(localStorage.getItem('cv-rbox-stock') || 'null'); if (a) return a; } catch (e) {}
+    return S.RANDOMBOX.prizes.map(function (p) { return p.qty; });
+  }
+  function fakeRboxMine(d) {
+    try { return JSON.parse(localStorage.getItem('cv-rbox-' + d.name + d.grade + d.teacher) || 'null'); } catch (e) { return null; }
+  }
   function fakeGachaCount(d) {
     try { return Number(localStorage.getItem('cv-gacha-' + S.todayKey() + '-' + d.name + d.grade + d.teacher) || 0); } catch (e) { return 0; }
   }
@@ -1559,7 +1616,10 @@ body {
     return { open: open, close: close };
   })();
 
-  (function () { var t = document.getElementById('gachaTileIcon'); if (t && window.Games) t.innerHTML = Games.machineMini; })();
+  (function () {
+    var t = document.getElementById('gachaTileIcon'); if (t && window.Games) t.innerHTML = Games.machineMini;
+    var b = document.getElementById('rboxTileIcon'); if (b && window.Games) b.innerHTML = Games.boxMini;
+  })();
 
   // ---------- 히든 게임: 사라진 선물 ----------
   var Hidden = (function () {

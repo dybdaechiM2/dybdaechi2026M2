@@ -1,7 +1,7 @@
 /* 2026 M2 Christmas Village — 공용 규칙 (사이트와 Apps Script가 같이 씀) */
 var SHARED = (function () {
   var S = {};
-  S.VERSION = 10;                                   // 그림·파일을 바꾸면 1씩 올리기
+  S.VERSION = 11;                                   // 그림·파일을 바꾸면 1씩 올리기
   S.PROD_HOST = 'dybdaechim2.github.io';           // 이 주소에서만 진짜 서버 사용
   S.API_URL = '';                                  // Apps Script 웹 앱 주소 (2단계에서 넣음)
   S.TIMEOUT_MS = 25000;
@@ -100,6 +100,34 @@ var SHARED = (function () {
     var x = (r == null ? Math.random() : r) * total;
     for (i = 0; i < list.length; i++) { if (x < list[i].w) return i; x -= list[i].w; }
     return 0;
+  };
+
+  // ---------- 랜덤박스 (1인 1번, 무료, 실제 상품) ----------
+  // w = 확률(%), qty = 처음 수량. 수량이 0이 된 상품은 빼고 남은 상품끼리 비율대로 다시 뽑아요.
+  S.RANDOMBOX = {
+    prizes: [
+      { rank: 1, name: '배달의 민족 3만원권', w: 1, qty: 1, color: '#E03131' },
+      { rank: 2, name: '한과목 숙제 면제권', w: 9, qty: 100, color: '#F06595' },
+      { rank: 3, name: '이브의 랜덤 짭짤 과자', w: 10, qty: 100, color: '#FF922B' },
+      { rank: 4, name: '크리스마스 사탕', w: 10, qty: 100, color: '#FAB005' },
+      { rank: 5, name: '재시험 면제권', w: 10, qty: 100, color: '#40C057' },
+      { rank: 6, name: '랜덤 필기구', w: 10, qty: 100, color: '#15AABF' },
+      { rank: 7, name: '단어커트 +5', w: 20, qty: 100, color: '#4C6EF5' },
+      { rank: 8, name: '담라 젤리', w: 30, qty: 100, color: '#9775FA' }
+    ]
+  };
+  // stock: 등수별 남은 수량 배열. 뽑힌 상품의 인덱스를 돌려줌 (남은 게 없으면 -1)
+  S.rollRandomBox = function (stock, r) {
+    var list = S.RANDOMBOX.prizes, total = 0, i;
+    for (i = 0; i < list.length; i++) if (stock[i] > 0) total += list[i].w;
+    if (!total) return -1;
+    var x = (r == null ? Math.random() : r) * total;
+    for (i = 0; i < list.length; i++) {
+      if (!(stock[i] > 0)) continue;
+      if (x < list[i].w) return i;
+      x -= list[i].w;
+    }
+    return -1;
   };
 
   // ---------- 금지어 검사 (띄어쓰기·특수문자·숫자 끼워넣기 우회도 잡기) ----------
