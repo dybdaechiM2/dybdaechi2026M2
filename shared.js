@@ -1,7 +1,7 @@
 /* 2026 M2 Christmas Village — 공용 규칙 (사이트와 Apps Script가 같이 씀) */
 var SHARED = (function () {
   var S = {};
-  S.VERSION = 11;                                   // 그림·파일을 바꾸면 1씩 올리기
+  S.VERSION = 13;                                   // 그림·파일을 바꾸면 1씩 올리기
   S.PROD_HOST = 'dybdaechim2.github.io';           // 이 주소에서만 진짜 서버 사용
   S.API_URL = '';                                  // Apps Script 웹 앱 주소 (2단계에서 넣음)
   S.TIMEOUT_MS = 25000;
@@ -128,6 +128,78 @@ var SHARED = (function () {
       x -= list[i].w;
     }
     return -1;
+  };
+
+  // ---------- 크리스마스 마켓 ----------
+  // limit: 1인 최대 개수 (기본 종류별 1개), stock: 처음 재고, sale: 'Y' 판매 / 'N' 매진 표시 / '숨김'
+  // options: 랜덤 묶음일 때 안에 든 것 (돋보기로 보여줌)
+  S.CATEGORIES = [
+    { key: 'ticket', name: 'Game Tickets', char: 'posu', bubble: '이기면 특별 간식!' },
+    { key: 'coupon', name: 'Coupons', char: 'dibi', bubble: '선생님 허락 받고 사용해줘!' },
+    { key: 'snack', name: 'Snack', char: 'wabi', bubble: '간식은 친구에게 선물 가능!' },
+    { key: 'stationery', name: 'Stationery', char: 'kkomi', bubble: '중3 준비는 필기구부터!' },
+    { key: 'goods', name: 'Christmas Goods', char: 'bora', bubble: '크리스마스 한정이야!' }
+  ];
+  S.PRODUCTS = [
+    { id: 'rps', cat: 'ticket', name: '선생님과 가위바위보 참가권', price: 500, icon: 'rps', desc: '이기면 특별 간식' },
+    { id: 'cut5', cat: 'coupon', name: '단어커트 +5', price: 2500, icon: 'coupon', tint: '#4C6EF5' },
+    { id: 'oral', cat: 'coupon', name: '구두 면제권', price: 3000, icon: 'coupon', tint: '#40C057' },
+    { id: 'retest', cat: 'coupon', name: '재시험 면제권', price: 4500, icon: 'coupon', tint: '#F76707' },
+    { id: 'hwone', cat: 'coupon', name: '한과목 숙제 면제권', price: 0, icon: 'coupon', tint: '#E64980', sale: '숨김', desc: '뽑기 전용' },
+    { id: 'salty', cat: 'snack', name: '이브의 랜덤 짭짤 과자', price: 1500, icon: 'sack', char: 'sora', options: ['차카니', '꼬꼬스낵'] },
+    { id: 'sweet', cat: 'snack', name: '와비의 랜덤 달콤 과자', price: 1500, icon: 'sack', char: 'wabi', options: ['초코 팅촉', '꾸돌이'] },
+    { id: 'candy', cat: 'snack', name: '디비의 랜덤 사탕과 젤리', price: 500, icon: 'sack', char: 'dibi', options: ['하리보', '새콤짱'] },
+    { id: 'pen4', cat: 'stationery', name: '크리스마스 4색 볼펜', price: 5000, icon: 'pen4' },
+    { id: 'hl', cat: 'stationery', name: '형광펜', price: 3000, icon: 'highlighter' },
+    { id: 'tape', cat: 'stationery', name: '수정테이프', price: 4500, icon: 'tape' },
+    { id: 'pen', cat: 'stationery', name: '볼펜', price: 2500, icon: 'pen' },
+    { id: 'pencil', cat: 'stationery', name: '꼬미의 랜덤 연필', price: 3000, icon: 'sack', char: 'kkomi', options: ['크리스마스 연필', 'DYB 연필'] },
+    { id: 'ring', cat: 'goods', name: '크리스마스 불빛 반지', price: 5000, icon: 'ring' },
+    { id: 'squishy', cat: 'goods', name: '크리스마스 스쿨시', price: 4000, icon: 'squishy' },
+    { id: 'eraser', cat: 'goods', name: '포스의 랜덤 지우개', price: 3000, icon: 'sack', char: 'posu', options: ['치이카와', '짱구', 'DYB'] }
+  ];
+  S.product = function (id) { for (var i = 0; i < S.PRODUCTS.length; i++) if (S.PRODUCTS[i].id === id) return S.PRODUCTS[i]; return null; };
+  S.productLimit = function (p) { return p.limit || 1; };
+  // 주문 검사: items = [{id, qty}], bought = {id: 이미 산 개수}, stock = {id: 남은 재고}
+  S.checkOrder = function (items, bought, stock, points) {
+    var total = 0, seen = {};
+    if (!items || !items.length) return { err: '장바구니가 비어 있어!' };
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i], p = S.product(it.id), q = Math.floor(Number(it.qty) || 0);
+      if (!p || p.sale === '숨김' || p.sale === 'N') return { err: (p ? p.name : '상품') + '은(는) 지금 살 수 없어!' };
+      if (q < 1) return { err: '수량을 확인해 줘!' };
+      seen[it.id] = (seen[it.id] || 0) + q;
+      if (seen[it.id] + (bought[it.id] || 0) > S.productLimit(p)) return { err: p.name + '은(는) 1인 ' + S.productLimit(p) + '개까지야!' };
+      if (stock && stock[it.id] != null && seen[it.id] > stock[it.id]) return { err: p.name + ' 재고가 모자라!' };
+      total += p.price * q;
+    }
+    if (total > points) return { err: '포인트가 ' + (total - points).toLocaleString() + '원 모자라!' };
+    return { total: total };
+  };
+
+  // ---------- 룰렛 (1번에 1,000원, 1인 2번) ----------
+  // 칸 크기와 확률은 별개. narrow: 그림 없이 세로 글씨의 좁은 칸
+  S.ROULETTE = {
+    cost: 1000, perStudent: 2, narrowDeg: 14,
+    slots: [
+      { label: '랜덤 연필', name: '꼬미의 랜덤 연필', w: 10, kind: 'item', icon: 'pencilS', color: '#FFF3BF' },
+      { label: '랜덤 사탕', name: '디비의 랜덤 사탕과 젤리', w: 10, kind: 'item', icon: 'candyS', color: '#FFDEEB' },
+      { label: '꼽', name: '꼽', w: 19, kind: 'miss', icon: 'snowball', color: '#E9ECEF' },
+      { label: '구두 면제권', name: '구두 면제권', w: 10, kind: 'item', icon: 'coupon', color: '#D3F9D8' },
+      { label: '랜덤 달콤과자', name: '와비의 랜덤 달콤 과자', w: 10, kind: 'item', icon: 'cookie', color: '#FFE8CC' },
+      { label: '한번 더', name: '한번 더', w: 10, kind: 'again', icon: 'again', color: '#D0EBFF' },
+      { label: '재시험 면제권', name: '재시험 면제권', w: 10, kind: 'item', icon: 'coupon', color: '#FFE3E3' },
+      { label: '랜덤 지우개', name: '포스의 랜덤 지우개', w: 10, kind: 'item', icon: 'eraserS', color: '#E5DBFF' },
+      { label: '단어 커트 +5', name: '단어커트 +5', w: 10, kind: 'item', icon: 'coupon', color: '#C5F6FA' },
+      { label: '전체 숙제 면제권', name: '전체 숙제 면제권', w: 1, kind: 'item', narrow: true, color: '#FFD43B' }
+    ]
+  };
+  S.rollRoulette = function (r) {
+    var list = S.ROULETTE.slots, total = 0, i;
+    for (i = 0; i < list.length; i++) total += list[i].w;
+    var x = (r == null ? Math.random() : r) * total;
+    for (i = 0; i < list.length; i++) { if (x < list[i].w) return i; x -= list[i].w; }
+    return 0;
   };
 
   // ---------- 금지어 검사 (띄어쓰기·특수문자·숫자 끼워넣기 우회도 잡기) ----------

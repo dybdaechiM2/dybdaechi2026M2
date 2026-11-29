@@ -697,5 +697,5 @@
     return { stop: function () {} };
   }
 
-  window.Games = { machineMini: MACHINE_MINI, boxMini: BOX_MINI, open: open, close: close, svg: svg, sfx: sfx, confetti: confetti };
+  window.Games = { has: function (id) { return !!GAMES[id]; }, machineMini: MACHINE_MINI, boxMini: BOX_MINI, open: open, close: close, svg: svg, sfx: sfx, confetti: confetti };
 })();
