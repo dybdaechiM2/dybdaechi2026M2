@@ -7,8 +7,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
-<script src="shared.js?v=13"></script>
-<script src="games.js?v=13"></script>
+<script src="shared.js?v=14"></script>
+<script src="games.js?v=14"></script>
 <style>
 :root {
   --red: #C8202F; --red-dark: #8E1220; --cream: #FFF6E4; --paper: #FFF9EC;
@@ -1064,7 +1064,7 @@ body {
 (function () {
   var S = window.SHARED;
   var V = S.VERSION;
-  var NEED_VERSION = 13;
+  var NEED_VERSION = 14;
   if (V < NEED_VERSION || !window.Games) {
     setTimeout(function () { toast('파일이 일부 예전 버전이야!<br><span style="font-size:1.5cqw">index.html·shared.js·games.js를 같이 올리고 새로고침해 줘.</span>'); }, 800);
   }
@@ -1080,6 +1080,7 @@ body {
 
   // ---------- 미리보기용 가짜 데이터 ----------
   var FAKE_STUDENTS = [
+    { name: '산타', code: '1225', grade: 5, teacher: '루돌프', points: 12000 },
     { name: '김덕배', code: '11111111', grade: 4, teacher: '김', points: 12000 },
     { name: '이하늘', code: '1234', grade: 4, teacher: '박', points: 8500 },
     { name: '이하늘', code: '1234', grade: 5, teacher: '최', points: 6000 },
@@ -1288,6 +1289,7 @@ body {
       .map(function (x) { return { id: x.id, name: x.name, cls: x.cls, msg: x.msg, time: x.time, mine: x.owner === k }; });
   }
   var FAKE_TEACHER_LETTERS = {
+    '산타': '산타야, 1년 동안 정말 고생 많았어!\n\n처음 만났을 때는 숙제 검사 시간마다 눈치를 보던 산타가, 2학기에는 먼저 질문하러 오는 모습을 보면서 선생님이 얼마나 뿌듯했는지 몰라.\n\n중3이 되면 해야 할 것도 많아지고 힘든 날도 있겠지만, 지금처럼 웃으면서 한 걸음씩 가면 충분해. 선생님은 늘 산타 편이야.\n\n메리 크리스마스! 🎄',
     '김덕배': '덕배야, 1년 동안 정말 고생 많았어!\n\n처음 만났을 때는 숙제 검사 시간마다 눈치를 보던 덕배가, 2학기에는 먼저 질문하러 오는 모습을 보면서 선생님이 얼마나 뿌듯했는지 몰라.\n\n중3이 되면 해야 할 것도 많아지고 힘든 날도 있겠지만, 지금처럼 웃으면서 한 걸음씩 가면 충분해. 선생님은 늘 덕배 편이야.\n\n메리 크리스마스! 🎄'
   };
   function fakePost(d) {
