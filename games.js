@@ -130,8 +130,9 @@
   var GAMES = {
     run: { title: '달려라 포스!', help: '화면을 누르면 점프! 두 번 누르면 더 높이 뛰어요.<br>눈덩이와 눈사람을 피하고 선물을 모아요.', unit: '점', lowerBetter: false, make: Runner },
     stack: { title: '선물 쌓기', help: '움직이는 선물이 아래 선물 위에 왔을 때 눌러요.<br>삐져나온 부분은 떨어져요. 딱 맞추면 퍼펙트!', unit: '층', lowerBetter: false, make: Stacker },
-    whack: { title: '캐릭터를 잡아라!', help: '눈더미에서 나온 친구들을 빨리 눌러요. (30초)<br>황금 포스는 +3점, 눈덩이를 누르면 -2점!', unit: '점', lowerBetter: false, make: Whack },
-    memory: { title: '메모리 카드', help: '카드 두 장을 뒤집어 같은 그림을 찾아요.<br>빨리 다 맞힐수록 좋은 기록!', unit: '초', lowerBetter: true, make: Memory }
+    whack: { title: '캐릭터를 잡아라!', help: '눈더미에서 나온 친구들을 빨리 눌러요. (30초)<br>황금 포스는 +3점, 눈덩이를 누르면 -2점! 15초가 지나면 두 마리씩!', unit: '점', lowerBetter: false, make: Whack },
+    memory: { title: '메모리 카드', help: '카드 두 장을 뒤집어 같은 그림을 찾아요.<br>빨리 다 맞힐수록 좋은 기록!', unit: '초', lowerBetter: true, make: Memory },
+    gacha: { title: '산타 가챠', help: '500원을 넣고 손잡이를 돌리면 캡슐이 나와요!<br>캡슐 안에는 0원~5,000원이 들어 있어요. 하루 5번까지!', unit: '원', lowerBetter: false, make: Gacha, noRecord: true }
   };
   var root, area, cur, curId, stats;
 
@@ -152,7 +153,8 @@
     clearArea();
     var g = GAMES[curId], b = getBest(curId);
     setStats(b == null ? '' : '내 최고 기록 <b>' + b + g.unit + '</b>');
-    var box = el('<div class="g-card"><div class="g-icon">' + svg(curId === 'stack' ? 'gift' : curId === 'memory' ? 'bora' : curId === 'whack' ? 'kkomi' : 'posu') + '</div>' +
+    if (g.noRecord) setStats('');
+    var box = el('<div class="g-card"><div class="g-icon">' + (curId === 'gacha' ? MACHINE_MINI : svg(curId === 'stack' ? 'gift' : curId === 'memory' ? 'bora' : curId === 'whack' ? 'kkomi' : 'posu')) + '</div>' +
       '<h3>' + g.title + '</h3><p>' + g.help + '</p><button class="big-btn g-start">시작하기</button></div>');
     area.appendChild(box);
     box.querySelector('.g-start').onclick = start;
@@ -227,7 +229,7 @@
     function size() { return cv.H * 0.2; }
     function jump() {
       if (!alive) return;
-      if (S.jumps < 2) { S.vy = -cv.H * (S.jumps ? 1.25 : 1.5); S.jumps++; sfx('jump'); }
+      if (S.jumps < 2) { S.vy = -cv.H * (S.jumps ? 1.05 : 1.5); S.jumps++; sfx('jump'); }
     }
     function score() { return Math.floor(S.dist / (cv.W * 0.04)) + S.gifts * 10; }
     var onDown = function (e) { e.preventDefault(); jump(); };
@@ -240,7 +242,7 @@
       var W = cv.W, H = cv.H, G = ground(), sz = size();
       if (alive) {
         S.t += dt;
-        var speed = Math.min(W * 0.95, W * 0.42 * (1 + S.t * 0.035));
+        var speed = Math.min(W * 1.15, W * 0.52 * (1 + S.t * 0.045));
         S.dist += speed * dt; S.bob += dt * 14;
         S.vy += H * 4.2 * dt; S.y += S.vy * dt;
         if (S.y > 0) { S.y = 0; S.vy = 0; S.jumps = 0; }
@@ -248,7 +250,8 @@
         if (S.spawn <= 0) {
           var kind = Math.random() < 0.55 ? 'ball' : 'man';
           S.obs.push({ x: W + 40, kind: kind, r: H * 0.055, rot: 0 });
-          S.spawn = (0.85 + Math.random() * 0.9) * (W * 0.42 / speed) + 0.35;
+          if (S.t > 8 && Math.random() < 0.3) S.obs.push({ x: W + 40 + W * 0.075, kind: 'ball', r: H * 0.05, rot: 0 });
+          S.spawn = (0.75 + Math.random() * 0.8) * (W * 0.52 / speed) + 0.3;
         }
         if (S.giftT <= 0) {
           S.items.push({ x: W + 40, y: G - H * (0.22 + Math.random() * 0.2), got: false });
@@ -349,7 +352,7 @@
     function next() {
       var top = stack[stack.length - 1], n = stack.length;
       var fromLeft = n % 2 === 1;
-      curB = { x: fromLeft ? -top.w * 0.3 : W - top.w * 0.7, w: top.w, dir: fromLeft ? 1 : -1, sp: Math.min(W * 1.1, W * 0.3 * (1 + n * 0.06)) };
+      curB = { x: fromLeft ? -top.w * 0.3 : W - top.w * 0.7, w: top.w, dir: fromLeft ? 1 : -1, sp: Math.min(W * 1.35, W * 0.4 * (1 + n * 0.08)) };
     }
     function drop() {
       if (!alive) return;
@@ -360,7 +363,7 @@
         falls.push({ x: curB.x, w: curB.w, lv: level, dy: 0, vy: 0, rot: 0, ci: level });
         alive = false; sfx('hit'); ui.end(stack.length - 1); return;
       }
-      if (Math.abs(curB.x - top.x) < W * 0.01) {
+      if (Math.abs(curB.x - top.x) < W * 0.006) {
         stack.push({ x: top.x, w: top.w }); combo++; flash = 0.35; sfx('perfect');
       } else {
         combo = 0; sfx('drop');
@@ -450,21 +453,25 @@
       var f = el('<div class="wh-float' + (good ? '' : ' bad') + '">' + txt + '</div>');
       p.parentNode.appendChild(f); setTimeout(function () { f.remove(); }, 700);
     }
-    function spawn() {
+    function spawn1() { spawnOne(); }
+    function spawn() { spawnOne(true); }
+    function spawnOne(loopMore) {
       if (!alive) return;
       var free = Array.prototype.filter.call(pops, function (p) { return !p.classList.contains('up'); });
       if (free.length) {
         var p = free[Math.floor(Math.random() * free.length)];
-        var r = Math.random(), type = r < 0.12 ? 'gold' : r < 0.3 ? 'bomb' : 'norm';
+        var r = Math.random(), type = r < 0.1 ? 'gold' : r < 0.35 ? 'bomb' : 'norm';
         var key = type === 'bomb' ? 'snowball' : type === 'gold' ? 'posu' : KINDS[Math.floor(Math.random() * KINDS.length)];
         p.innerHTML = svg(key); p.dataset.type = type; p.classList.toggle('gold', type === 'gold');
         p.classList.remove('hit'); p.classList.add('up');
         var el2 = (performance.now() - t0) / 1000;
-        var stay = Math.max(560, 1150 - el2 * 18);
+        var stay = Math.max(430, 950 - el2 * 18);
         timers.push(setTimeout(function () { p.classList.remove('up'); }, stay));
       }
+      if (!loopMore) return;
       var el3 = (performance.now() - t0) / 1000;
-      timers.push(setTimeout(spawn, Math.max(330, 820 - el3 * 16)));
+      if (el3 > 15 && Math.random() < 0.5) timers.push(setTimeout(spawn1, 120));
+      timers.push(setTimeout(spawn, Math.max(260, 700 - el3 * 16)));
     }
     wrap.addEventListener('pointerdown', function (e) {
       var p = e.target.closest('.wh-pop');
@@ -529,5 +536,94 @@
     return { stop: function () { clearInterval(timer); } };
   }
 
-  window.Games = { open: open, close: close, svg: svg, sfx: sfx, confetti: confetti };
+  // ================= 05 산타 가챠 =================
+  var MACHINE_MINI = '<svg viewBox="0 0 100 120"><circle cx="50" cy="42" r="34" fill="#DFF3FF" stroke="' + OUT + '" stroke-width="4"/>' +
+    '<circle cx="36" cy="46" r="8" fill="#FF8FAB" stroke="' + OUT + '" stroke-width="2.5"/><circle cx="56" cy="34" r="8" fill="#FFD43B" stroke="' + OUT + '" stroke-width="2.5"/><circle cx="62" cy="54" r="8" fill="#74C0FC" stroke="' + OUT + '" stroke-width="2.5"/><circle cx="42" cy="26" r="7" fill="#63E6BE" stroke="' + OUT + '" stroke-width="2.5"/>' +
+    '<path d="M50 6 l3 6 7 1 -5 5 1 7 -6 -3 -6 3 1 -7 -5 -5 7 -1 Z" fill="#FFD43B" stroke="' + OUT + '" stroke-width="2"/>' +
+    '<rect x="18" y="72" width="64" height="44" rx="8" fill="#E43B45" stroke="' + OUT + '" stroke-width="4"/><circle cx="50" cy="90" r="9" fill="#fff" stroke="' + OUT + '" stroke-width="3"/><rect x="38" y="104" width="24" height="9" rx="3" fill="#4A2C1A"/></svg>';
+  function Gacha(host, ui) {
+    var G = window.SHARED.GACHA, busy = false, state = null;
+    var caps = '', cols = ['#FF8FAB', '#FFD43B', '#74C0FC', '#63E6BE', '#B197FC', '#FFA94D', '#FF6B6B', '#8CE99A'];
+    var pos = [[62, 120], [92, 108], [122, 118], [146, 104], [74, 92], [104, 84], [136, 80], [56, 70], [88, 62], [118, 58], [148, 66], [100, 40]];
+    pos.forEach(function (p, i) {
+      caps += '<g transform="translate(' + p[0] + ' ' + p[1] + ') rotate(' + (i * 37) + ')"><circle r="14" fill="#fff" stroke="' + OUT + '" stroke-width="3"/>' +
+        '<path d="M-14 0 A14 14 0 0 1 14 0 Z" fill="' + cols[i % cols.length] + '" stroke="' + OUT + '" stroke-width="3"/></g>';
+    });
+    var html = '<div class="gc-wrap">' +
+      '<div class="gc-machine"><svg viewBox="0 0 200 290" class="gc-svg">' +
+      '<rect x="78" y="6" width="44" height="14" rx="6" fill="#E43B45" stroke="' + OUT + '" stroke-width="4"/>' +
+      '<circle cx="100" cy="95" r="80" fill="#E7F6FF" stroke="' + OUT + '" stroke-width="5"/>' +
+      '<g class="gc-caps">' + caps + '</g>' +
+      '<ellipse cx="70" cy="58" rx="16" ry="28" fill="#fff" opacity=".55" transform="rotate(30 70 58)"/>' +
+      '<path d="M26 168 Q100 150 174 168 L174 270 Q174 284 160 284 L40 284 Q26 284 26 270 Z" fill="#E43B45" stroke="' + OUT + '" stroke-width="5"/>' +
+      '<rect x="44" y="174" width="112" height="22" rx="11" fill="#FFF3D6" stroke="' + OUT + '" stroke-width="3"/>' +
+      '<text x="100" y="190" text-anchor="middle" font-family="Jua, sans-serif" font-size="14" fill="#C8202F">SANTA GACHA</text>' +
+      '<g class="gc-knob"><circle cx="100" cy="228" r="22" fill="#fff" stroke="' + OUT + '" stroke-width="4"/><rect x="78" y="223" width="44" height="10" rx="5" fill="#FFD43B" stroke="' + OUT + '" stroke-width="3"/></g>' +
+      '<rect x="130" y="214" width="20" height="5" rx="2.5" fill="' + OUT + '"/>' +
+      '<rect x="66" y="258" width="68" height="20" rx="6" fill="#3A1E0E"/></svg>' +
+      '<button class="gc-capsule" aria-label="캡슐 열기"><span class="gc-top"></span><span class="gc-bot"></span></button></div>' +
+      '<div class="gc-side">' +
+      '<div class="gc-info"><div>한 번에 <b>' + G.cost.toLocaleString() + '원</b></div><div>내 포인트 <b class="gc-pt">-</b></div><div>오늘 남은 횟수 <b class="gc-left">-</b></div></div>' +
+      '<button class="big-btn gc-go">손잡이 돌리기!</button>' +
+      '<div class="gc-msg">버튼을 누르면 ' + G.cost + '원이 빠져나가요.</div>' +
+      '<table class="gc-odds"><tr><th>결과</th><th>당첨</th><th>확률</th></tr>' +
+      G.prizes.map(function (p) { var tot = G.prizes.reduce(function (a, b) { return a + b.w; }, 0); return '<tr><td><i style="background:' + p.color + '"></i>' + p.name + '</td><td>' + p.amount.toLocaleString() + '원</td><td>' + Math.round(p.w / tot * 1000) / 10 + '%</td></tr>'; }).join('') +
+      '</table></div></div>' +
+      '<div class="gc-result"><div class="g-card"><div class="gc-res-cap"></div><h3 class="gc-res-title"></h3><div class="g-score gc-res-amt"></div><p class="gc-res-msg"></p><div class="g-btns"><button class="big-btn gc-again">한 번 더!</button><button class="big-btn light gc-stop">그만할래</button></div></div></div>';
+    host.appendChild(el('<div class="gc-root">' + html + '</div>'));
+    var root = host.querySelector('.gc-root');
+    var $ = function (q) { return root.querySelector(q); };
+    function info() {
+      var me = CV.me();
+      $('.gc-pt').textContent = me ? me.points.toLocaleString() + '원' : '-';
+      $('.gc-left').textContent = state ? state.left + ' / ' + G.daily : '-';
+      ui.stats('내 포인트 <b>' + (me ? me.points.toLocaleString() : '-') + '</b>원' + (state ? ' · 오늘 남은 횟수 <b>' + state.left + '</b>번' : ''));
+      var cant = !me || me.points < G.cost || (state && state.left <= 0);
+      $('.gc-go').disabled = busy || cant;
+      $('.gc-msg').textContent = state && state.left <= 0 ? '오늘은 다 했어! 내일 또 만나~' : me && me.points < G.cost ? '포인트가 ' + G.cost + '원보다 적어서 못 돌려.' : '버튼을 누르면 ' + G.cost + '원이 빠져나가요.';
+    }
+    CV.api('gachaInfo', CV.who()).then(function (r) { if (r.ok) state = { left: r.left }; info(); });
+    info();
+    var result = null;
+    $('.gc-go').onclick = function () {
+      if (busy) return; busy = true; info();
+      $('.gc-msg').textContent = '두근두근…';
+      CV.api('gacha', CV.who()).then(function (r) {
+        if (!r.ok) { busy = false; info(); $('.gc-msg').textContent = r.msg || '다시 해 줘!'; return; }
+        result = r; state = { left: r.left };
+        CV.setPoints(r.pointsAfterPay);
+        info(); sfx('drop');
+        root.classList.add('turning');
+        setTimeout(function () {
+          root.classList.remove('turning');
+          var c = $('.gc-capsule'), p = G.prizes[r.index];
+          c.style.setProperty('--cap', p.color);
+          c.classList.remove('open'); c.classList.add('out'); sfx('pop');
+          $('.gc-msg').textContent = '캡슐을 눌러서 열어 봐!';
+        }, 1100);
+      }).catch(function () { busy = false; info(); $('.gc-msg').textContent = '연결이 느려요. 다시 눌러 줘!'; });
+    };
+    $('.gc-capsule').onclick = function () {
+      var c = this; if (!c.classList.contains('out') || c.classList.contains('open') || !result) return;
+      c.classList.add('open');
+      var p = G.prizes[result.index];
+      setTimeout(function () {
+        CV.setPoints(result.points);
+        $('.gc-res-cap').style.background = p.color;
+        $('.gc-res-title').textContent = p.name;
+        $('.gc-res-amt').innerHTML = (p.amount ? '+' + p.amount.toLocaleString() : '0') + '<small>원</small>';
+        $('.gc-res-msg').textContent = p.msg;
+        root.classList.add('show-res');
+        if (p.amount >= 1000) { sfx('win'); confetti(document.getElementById('s-game')); }
+        else if (p.amount > 0) sfx('coin'); else sfx('bad');
+        busy = false; info();
+        $('.gc-again').disabled = !(state.left > 0 && CV.me().points >= G.cost);
+      }, 500);
+    };
+    $('.gc-again').onclick = function () { root.classList.remove('show-res'); var c = $('.gc-capsule'); c.classList.remove('out', 'open'); setTimeout(function () { $('.gc-go').click(); }, 150); };
+    $('.gc-stop').onclick = function () { root.classList.remove('show-res'); var c = $('.gc-capsule'); c.classList.remove('out', 'open'); };
+    return { stop: function () {} };
+  }
+
+  window.Games = { machineMini: MACHINE_MINI, open: open, close: close, svg: svg, sfx: sfx, confetti: confetti };
 })();

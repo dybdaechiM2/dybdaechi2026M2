@@ -1,7 +1,7 @@
 /* 2026 M2 Christmas Village — 공용 규칙 (사이트와 Apps Script가 같이 씀) */
 var SHARED = (function () {
   var S = {};
-  S.VERSION = 8;                                   // 그림·파일을 바꾸면 1씩 올리기
+  S.VERSION = 10;                                   // 그림·파일을 바꾸면 1씩 올리기
   S.PROD_HOST = 'dybdaechim2.github.io';           // 이 주소에서만 진짜 서버 사용
   S.API_URL = '';                                  // Apps Script 웹 앱 주소 (2단계에서 넣음)
   S.TIMEOUT_MS = 25000;
@@ -77,6 +77,30 @@ var SHARED = (function () {
     '선생님은 언제나 너희 편이야.\n메리 크리스마스, 그리고 새해 복 많이 받아! 🎄'
   ];
   S.FINAL_SIGN = '— 너희를 응원하는 선생님이';
+
+  // ---------- 히든 게임: 사라진 선물 ----------
+  S.HIDDEN = { total: 7, each: 100, bonus: 500 };
+
+  // ---------- 산타 가챠 (포인트 내고 포인트 뽑기) ----------
+  S.GACHA = {
+    cost: 500, daily: 5,
+    prizes: [
+      { amount: 0, w: 25, name: '꽝', msg: '눈덩이가 나왔어… 꽝!', color: '#9AA5B1' },
+      { amount: 100, w: 20, name: '작은 선물', msg: '작은 선물이야!', color: '#74C0FC' },
+      { amount: 300, w: 20, name: '선물', msg: '선물 당첨!', color: '#63E6BE' },
+      { amount: 500, w: 17, name: '본전!', msg: '휴, 본전이야!', color: '#FFD43B' },
+      { amount: 1000, w: 12, name: '럭키!', msg: '럭키! 두 배야!', color: '#FF922B' },
+      { amount: 2000, w: 5, name: '대박!', msg: '대박!! 네 배!', color: '#F06595' },
+      { amount: 5000, w: 1, name: '잭팟!!!', msg: '잭팟!!! 산타가 왔다!', color: '#E03131' }
+    ]
+  };
+  S.rollGacha = function (r) {
+    var list = S.GACHA.prizes, total = 0, i;
+    for (i = 0; i < list.length; i++) total += list[i].w;
+    var x = (r == null ? Math.random() : r) * total;
+    for (i = 0; i < list.length; i++) { if (x < list[i].w) return i; x -= list[i].w; }
+    return 0;
+  };
 
   // ---------- 금지어 검사 (띄어쓰기·특수문자·숫자 끼워넣기 우회도 잡기) ----------
   S.BAD_WORDS = [
