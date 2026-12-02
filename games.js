@@ -344,6 +344,8 @@
     var cv = makeCanvas(host), ctx = cv.ctx;
     var COLS = [['#E43B45', '#FFD43B'], ['#2E9E57', '#FFD43B'], ['#4DABF7', '#E43B45'], ['#FF8FAB', '#FFFFFF'], ['#FFD43B', '#E43B45'], ['#9B6BD6', '#FFD43B']];
     var W, H, bh, stack, curB, falls = [], cam = 0, alive = true, combo = 0, flash = 0, stopLoop;
+    var lives = ui.lives || 0, paused = false, drops = 0;
+    function after() { drops++; if (ui.afterDrop && ui.afterDrop(drops)) paused = true; }
     function init() {
       W = cv.W; H = cv.H; bh = H * 0.08;
       var w0 = W * 0.28;
@@ -356,12 +358,13 @@
       curB = { x: fromLeft ? -top.w * 0.3 : W - top.w * 0.7, w: top.w, dir: fromLeft ? 1 : -1, sp: Math.min(W * 1.35, W * 0.4 * (1 + n * 0.08)) };
     }
     function drop() {
-      if (!alive) return;
+      if (!alive || paused) return;
       var top = stack[stack.length - 1];
       var L = Math.max(curB.x, top.x), R = Math.min(curB.x + curB.w, top.x + top.w), ov = R - L;
       var level = stack.length;
       if (ov <= 0) {
         falls.push({ x: curB.x, w: curB.w, lv: level, dy: 0, vy: 0, rot: 0, ci: level });
+        if (lives > 1) { lives--; combo = 0; sfx('bad'); if (ui.lifeLost) ui.lifeLost(lives); after(); next(); return; }
         alive = false; sfx('hit'); ui.end(stack.length - 1); return;
       }
       if (Math.abs(curB.x - top.x) < W * 0.006) {
@@ -373,6 +376,8 @@
         stack.push({ x: L, w: ov });
       }
       ui.stats('<b>' + (stack.length - 1) + '</b>층' + (combo > 1 ? ' · 퍼펙트 ' + combo + '연속!' : ''));
+      if (ui.goal && stack.length - 1 >= ui.goal) { alive = false; sfx('perfect'); ui.end(stack.length - 1); return; }
+      after();
       next();
     }
     var onDown = function (e) { e.preventDefault(); drop(); };
@@ -395,7 +400,7 @@
     stopLoop = loop(function (dt) {
       if (cv.W !== W) { /* 크기 변화는 무시 (게임 중) */ }
       var baseY = H * 0.9;
-      if (alive) {
+      if (alive && !paused) {
         curB.x += curB.dir * curB.sp * dt;
         if (curB.x + curB.w > W + curB.w * 0.3) curB.dir = -1;
         if (curB.x < -curB.w * 0.3) curB.dir = 1;
@@ -435,7 +440,7 @@
         ctx.strokeText('퍼펙트!', W / 2, H * 0.3); ctx.fillText('퍼펙트!', W / 2, H * 0.3);
       }
     });
-    return { stop: function () { stopLoop(); window.removeEventListener('keydown', onKey); } };
+    return { stop: function () { stopLoop(); window.removeEventListener('keydown', onKey); }, resume: function () { paused = false; } };
   }
 
   // ================= 04 캐릭터를 잡아라 =================
@@ -697,5 +702,5 @@
     return { stop: function () {} };
   }
 
-  window.Games = { has: function (id) { return !!GAMES[id]; }, machineMini: MACHINE_MINI, boxMini: BOX_MINI, open: open, close: close, svg: svg, sfx: sfx, confetti: confetti };
+  window.Games = { has: function (id) { return !!GAMES[id]; }, mount: function (host, id, ui) { return GAMES[id].make(host, ui); }, machineMini: MACHINE_MINI, boxMini: BOX_MINI, open: open, close: close, svg: svg, sfx: sfx, confetti: confetti };
 })();

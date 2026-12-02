@@ -7,8 +7,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
-<script src="shared.js?v=14"></script>
-<script src="games.js?v=14"></script>
+<script src="shared.js?v=18"></script>
+<script src="games.js?v=18"></script>
 <style>
 :root {
   --red: #C8202F; --red-dark: #8E1220; --cream: #FFF6E4; --paper: #FFF9EC;
@@ -758,6 +758,441 @@ body {
 .rl-res-icon { width: 9cqw; height: 9cqw; margin: 0 auto .6cqw; }
 .rl-res-icon svg { width: 100%; height: 100%; }
 
+/* ===== 방탈출: 산타 마을 탈출 ===== */
+.esc-entry {
+  position: absolute; left: 36%; top: 93.4%; width: 28%; height: 5.2%; z-index: 3; font-family: var(--font); font-size: 1.55cqw; color: #fff;
+  background: linear-gradient(#2E9E57, #1F7A45); border: .25cqw solid #fff; border-radius: 999px; cursor: pointer;
+  box-shadow: 0 .3cqw 0 #145A32, 0 0 1.2cqw rgba(255,255,255,.55);
+}
+.esc-entry:hover { filter: brightness(1.08); }
+body.escape .chip, body.escape #mapTreeBadge, body.escape .hgift { display: none !important; }
+.esc-layer { position: absolute; inset: 0; pointer-events: none; display: none; z-index: 7; }
+body.escape .esc-layer { display: block; }
+.esc-hud {
+  position: absolute; left: 1cqw; top: 1cqw; width: 24cqw; pointer-events: auto; display: flex; flex-direction: column; gap: .4cqw;
+  background: rgba(255,250,238,.97); border: .25cqw solid var(--brown); border-radius: 1.6cqw; padding: .7cqw 1cqw .8cqw;
+  box-shadow: 0 .35cqw 0 rgba(60,30,15,.4);
+}
+.esc-hud-team { display: flex; align-items: center; gap: .6cqw; font-size: 1.6cqw; }
+.esc-hud-team svg { width: 2.8cqw; height: 2.8cqw; }
+.esc-hud-team b { font-weight: normal; flex: 1; }
+.esc-out { font-family: var(--font); font-size: 1cqw; color: #8A6A55; background: none; border: .15cqw solid #C9A27E; border-radius: 999px; padding: .1cqw .7cqw; cursor: pointer; }
+.esc-keys { display: flex; gap: .4cqw; }
+.esc-keys i { width: 2.9cqw; height: 2.9cqw; display: block; filter: grayscale(1) opacity(.35); transition: filter .4s; }
+.esc-keys i.on { filter: drop-shadow(0 0 .4cqw rgba(255,200,40,.9)); }
+.esc-keys svg { width: 100%; height: 100%; display: block; }
+.esc-hud-row { display: flex; align-items: baseline; justify-content: space-between; font-size: 1.3cqw; }
+.esc-time { font-weight: normal; font-size: 2.4cqw; color: var(--red); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.esc-time.over { color: #fff; background: var(--red); border-radius: .6cqw; padding: 0 .6cqw; }
+.esc-next { font-size: 1.25cqw; background: #FFF3C4; border-radius: .8cqw; padding: .35cqw .7cqw; }
+.esc-next b { font-weight: normal; color: var(--red); }
+.esc-badge {
+  position: absolute; width: 4.8cqw; height: 4.8cqw; margin: -2.4cqw 0 0 -2.4cqw; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  border: .3cqw solid var(--brown); font-size: 2.4cqw; box-shadow: 0 .3cqw 0 rgba(0,0,0,.3);
+}
+.esc-badge.b-lock { background: #D8D2C6; color: #7A7064; }
+.esc-badge .lk { position: absolute; right: -.8cqw; bottom: -.6cqw; width: 2.4cqw; height: 2.4cqw; }
+.esc-badge .lk svg { width: 100%; height: 100%; display: block; }
+.esc-badge.b-now { background: var(--red); color: #fff; animation: badgePulse .9s infinite alternate; z-index: 2; }
+@keyframes badgePulse { to { transform: scale(1.14); box-shadow: 0 0 0 .6cqw rgba(255,226,120,.85), 0 0 2cqw rgba(255,200,60,.9); } }
+.esc-badge.b-done { background: #FFF3C4; }
+.esc-badge.b-done svg { width: 78%; height: 78%; }
+.esc-badge em {
+  position: absolute; top: -3.2cqw; left: 50%; transform: translateX(-50%); font-style: normal; font-size: 1.4cqw; white-space: nowrap;
+  background: #FFD43B; color: var(--brown); border: .18cqw solid var(--brown); border-radius: 999px; padding: 0 .8cqw;
+}
+.esc-doortag {
+  position: absolute; transform: translate(-50%, -50%); white-space: nowrap; display: flex; align-items: center; gap: .4cqw;
+  font-size: 1.5cqw; padding: .25cqw 1.2cqw .25cqw .6cqw; border-radius: 999px; border: .22cqw solid var(--brown); background: #D8D2C6; color: #4A2C1A;
+  box-shadow: 0 .3cqw 0 rgba(0,0,0,.3);
+}
+.esc-doortag svg { width: 2.4cqw; height: 2.4cqw; }
+.esc-doortag.ready { background: #FFD43B; animation: badgePulse2 .9s infinite alternate; }
+@keyframes badgePulse2 { to { box-shadow: 0 0 0 .5cqw rgba(255,255,255,.7), 0 0 2.4cqw rgba(255,214,60,1); } }
+.esc-closed {
+  position: absolute; transform: translate(-50%, -50%) rotate(-5deg); background: #6B6B6B; color: #fff; font-size: 1.2cqw; white-space: nowrap;
+  padding: .2cqw .9cqw; border-radius: 999px; border: .18cqw solid #fff;
+}
+/* 오프닝 */
+#s-escopen .bg { filter: blur(.25cqw) brightness(.42); }
+.esc-letter {
+  position: absolute; left: 50%; top: 53%; transform: translate(-50%, -50%); width: 62cqw; text-align: center;
+  background: #FFFDF5; border: .4cqw solid var(--brown); border-radius: 2cqw; padding: 1.6cqw 3cqw 2cqw; box-shadow: 0 .7cqw 0 rgba(60,30,15,.5);
+}
+.esc-santa { width: 11cqw; height: 11cqw; margin: -7.4cqw auto 0; }
+.esc-santa svg { width: 100%; height: 100%; display: block; }
+.esc-letter h2 { margin: 0 0 .8cqw; font-weight: normal; font-size: 3.4cqw; color: var(--red); }
+.esc-story { font-size: 1.6cqw; line-height: 1.75; margin: 0 0 1.1cqw; white-space: pre-line; }
+.esc-story b { font-weight: normal; color: var(--red); }
+.esc-teamline { display: inline-block; font-size: 1.5cqw; background: #E7F7EC; border-radius: 999px; padding: .3cqw 1.4cqw; color: var(--green); margin-bottom: .7cqw; }
+.esc-rules { font-size: 1.3cqw; color: #8A6A55; margin-bottom: 1.3cqw; line-height: 1.6; }
+#escStart { font-size: 2.2cqw; padding: .8cqw 3.4cqw; }
+/* 방 */
+#s-room { background: #2a0b12; }
+#s-room .room-bg { filter: blur(.3cqw) brightness(.5) saturate(.9); }
+.room-top {
+  position: absolute; left: 1.2cqw; right: 1.2cqw; top: 1cqw; height: 5cqw; display: flex; align-items: center; gap: .9cqw; z-index: 2;
+  background: linear-gradient(#FFFBF1, #F6E7CB); border: .25cqw solid var(--brown); border-radius: 999px; padding: 0 .9cqw 0 .6cqw; box-shadow: 0 .3cqw 0 rgba(60,30,15,.45);
+}
+.room-no { background: var(--red); color: #fff; font-size: 1.6cqw; padding: .35cqw 1.2cqw; border-radius: 999px; white-space: nowrap; }
+.room-title { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 1.4cqw; color: #8A6A55; }
+.room-title b { font-weight: normal; color: var(--brown); font-size: 2cqw; margin-right: .7cqw; }
+.room-top .esc-keys i { width: 2.5cqw; height: 2.5cqw; }
+.room-top .esc-time { font-size: 2cqw; }
+.room-top .small-btn { font-size: 1.2cqw; white-space: nowrap; }
+#roomHint { background: #FFF3C4; border-color: #C9962B; }
+.room-body { position: absolute; left: 1.2cqw; right: 1.2cqw; top: 7.4cqw; bottom: 1.2cqw; }
+.rm-split { position: absolute; inset: 0; display: flex; gap: 1.4cqw; }
+.rm-paper {
+  flex: 1.35; min-width: 0; background: #FFFDF5; border: .3cqw solid var(--brown); border-radius: 1.6cqw; padding: 1.4cqw 1.8cqw; overflow-y: auto;
+  box-shadow: 0 .4cqw 0 rgba(60,30,15,.4);
+}
+.rm-lockside {
+  flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.1cqw;
+  background: rgba(255,250,238,.95); border: .3cqw solid var(--brown); border-radius: 1.6cqw; padding: 1.4cqw; box-shadow: 0 .4cqw 0 rgba(60,30,15,.4);
+}
+.rm-intro { font-size: 1.5cqw; line-height: 1.6; margin: 0 0 1cqw; color: var(--red); }
+.rm-intro2 { font-size: 1.35cqw; line-height: 1.55; text-align: center; color: #7A5A45; }
+.rm-qs { margin: 0; padding-left: 2.2cqw; display: flex; flex-direction: column; gap: 1.1cqw; }
+.rm-qs li { font-size: 1.6cqw; }
+.rm-opts { display: flex; flex-wrap: wrap; gap: .5cqw .7cqw; margin-top: .45cqw; }
+.rm-opts span { font-size: 1.35cqw; background: #FFF3DC; border-radius: 999px; padding: .15cqw .9cqw .15cqw .3cqw; display: inline-flex; align-items: center; gap: .4cqw; }
+.rm-opts i, .rm-choices i {
+  font-style: normal; width: 1.9cqw; height: 1.9cqw; border-radius: 50%; background: var(--brown); color: #fff; font-size: 1.1cqw;
+  display: inline-flex; align-items: center; justify-content: center; flex: none;
+}
+.lock { position: relative; width: 27cqw; padding-top: 7.4cqw; }
+.lock-shackle {
+  position: absolute; left: 50%; top: 0; width: 14cqw; height: 13cqw; margin-left: -7cqw; border: 1.6cqw solid #AEB7C2; border-bottom: 0;
+  border-radius: 7cqw 7cqw 0 0; box-shadow: inset 0 0 0 .25cqw var(--brown), 0 0 0 .25cqw var(--brown);
+  transform-origin: 88% 100%; transition: transform .5s cubic-bezier(.3,1.6,.5,1);
+}
+.lock.open .lock-shackle { transform: translateY(-3.4cqw) rotate(-10deg); }
+.lock-body {
+  position: relative; z-index: 1; background: linear-gradient(#FFD43B, #F59F00); border: .35cqw solid var(--brown); border-radius: 2cqw;
+  padding: 1.6cqw 1.2cqw; box-shadow: inset 0 -.6cqw 0 rgba(0,0,0,.12), 0 .5cqw 0 rgba(60,30,15,.4);
+}
+.lock.shake { animation: lockShake .45s; }
+@keyframes lockShake { 20% { transform: translateX(-1cqw) rotate(-3deg); } 40% { transform: translateX(1cqw) rotate(3deg); } 60% { transform: translateX(-.6cqw); } 80% { transform: translateX(.6cqw); } }
+.dials { display: flex; justify-content: center; gap: .9cqw; }
+.dial { display: flex; flex-direction: column; align-items: center; gap: .35cqw; }
+.dial button {
+  width: 4.4cqw; height: 2.8cqw; border: .2cqw solid var(--brown); border-radius: .8cqw; background: #FFF9EC; font-size: 1.2cqw;
+  color: var(--brown); cursor: pointer; padding: 0; font-family: var(--font);
+}
+.dial button:active { background: #FFE8A3; }
+.dial b {
+  width: 4.4cqw; height: 5.2cqw; border-radius: .8cqw; background: #fff; border: .25cqw solid var(--brown); font-weight: normal; font-size: 3.4cqw;
+  display: flex; align-items: center; justify-content: center; box-shadow: inset 0 .5cqw .6cqw rgba(0,0,0,.12);
+}
+.letters { display: flex; justify-content: center; gap: .6cqw; }
+.letters input {
+  width: 3.9cqw; height: 5.2cqw; border-radius: .8cqw; border: .25cqw solid var(--brown); background: #fff; font-family: var(--font);
+  font-size: 3cqw; text-align: center; color: var(--brown); outline: none; padding: 0; text-transform: uppercase;
+}
+.letters input:focus { border-color: var(--red); box-shadow: 0 0 0 .3cqw rgba(200,32,47,.25); }
+.rm-try { font-size: 2cqw; padding: .7cqw 3cqw; }
+.rm-try:disabled { filter: grayscale(.6); opacity: .7; }
+.rm-msg { font-size: 1.4cqw; min-height: 2cqw; color: #7A5A45; text-align: center; }
+.letter-paper { background-image: repeating-linear-gradient(transparent 0 2.85cqw, #EADBC4 2.85cqw 3cqw); background-attachment: local; }
+.rm-eng { font-size: 1.55cqw; line-height: 3cqw; color: #2F4F9A; margin-bottom: .8cqw; }
+.rm-clues { margin: 0; padding-left: 2.4cqw; font-size: 1.5cqw; line-height: 3cqw; }
+.rm-clues b { font-weight: normal; display: inline-block; min-width: 8cqw; }
+.blanks { letter-spacing: .15cqw; }
+.blanks .f { color: var(--red); }
+.rm-clues em { font-style: normal; font-size: 1.1cqw; color: #A08A78; margin-left: .6cqw; }
+.rm-quiz { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.2cqw; }
+.rm-quiz .rm-intro2 { color: #fff; text-shadow: 0 .15cqw .3cqw rgba(0,0,0,.7); font-size: 1.5cqw; }
+.rm-dots { display: flex; gap: .8cqw; }
+.rm-dots i { width: 1.6cqw; height: 1.6cqw; border-radius: 50%; background: rgba(255,255,255,.35); border: .18cqw solid #fff; }
+.rm-dots i.ok { background: #8CE99A; } .rm-dots i.now { background: #FFD43B; }
+.rm-qcard {
+  position: relative; width: 62cqw; text-align: center; background: #FFFDF5; border: .35cqw solid var(--brown); border-radius: 2cqw;
+  padding: 2.2cqw 2.4cqw 1.4cqw; box-shadow: 0 .6cqw 0 rgba(60,30,15,.45); margin-top: 1.4cqw;
+}
+.rm-qno {
+  position: absolute; left: 50%; top: -2cqw; transform: translateX(-50%); background: var(--red); color: #fff; font-size: 1.8cqw;
+  padding: .2cqw 1.6cqw; border-radius: 999px; border: .22cqw solid var(--brown);
+}
+.rm-qcard h3 { font-weight: normal; font-size: 2.4cqw; margin: .4cqw 0 1.4cqw; }
+.rm-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 1cqw; }
+.rm-choices button {
+  font-family: var(--font); font-size: 1.8cqw; color: var(--brown); background: #FFF6E4; border: .25cqw solid var(--brown); border-radius: 1.2cqw;
+  padding: 1cqw; cursor: pointer; display: flex; align-items: center; gap: .8cqw; box-shadow: 0 .3cqw 0 rgba(60,30,15,.3); text-align: left;
+}
+.rm-choices i { width: 2.6cqw; height: 2.6cqw; font-size: 1.5cqw; }
+.rm-choices button:hover:not(:disabled) { background: #FFF0C4; }
+.rm-choices button.ok { background: #D3F9D8; border-color: var(--green); }
+.rm-choices button.no { background: #FFE3E3; border-color: var(--red); opacity: .55; animation: lockShake .4s; }
+.rm-qcard .rm-msg { margin-top: .8cqw; }
+.rm-game { position: absolute; inset: 0; display: flex; flex-direction: column; gap: .8cqw; }
+.rm-game-bar { display: flex; justify-content: space-between; align-items: center; background: #FFFDF5; border: .25cqw solid var(--brown); border-radius: 999px; padding: .4cqw 1.6cqw; font-size: 1.6cqw; }
+.rm-game-bar b { font-weight: normal; color: var(--red); }
+.rm-game-area { position: relative; flex: 1; overflow: hidden; border: .3cqw solid var(--brown); border-radius: 1.6cqw; background: #FFF6E4; touch-action: none; user-select: none; }
+.rx-tree {
+  flex: .75; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1cqw;
+  background: radial-gradient(circle at 50% 40%, #3B2F6B, #1B1638); border: .3cqw solid var(--brown); border-radius: 1.6cqw;
+}
+.rx-tree svg { width: 21cqw; height: 26cqw; }
+.rx-tree.lit svg { filter: drop-shadow(0 0 1.4cqw rgba(255,214,90,.85)); }
+.rx-count { color: #fff; font-size: 1.8cqw; }
+.rx-card { display: flex; flex-direction: column; gap: .8cqw; }
+.rx-turn { font-size: 2.3cqw; }
+.rx-turn b { font-weight: normal; color: var(--red); }
+.rx-turn span { color: var(--green); }
+.rx-prompt { margin: 0; font-size: 1.5cqw; background: #FFF3C4; border-radius: .8cqw; padding: .5cqw 1cqw; }
+#rxText {
+  width: 100%; height: 9cqw; resize: none; font-family: var(--font); font-size: 1.8cqw; color: var(--brown); line-height: 1.5;
+  border: .22cqw solid #A9785A; border-radius: 1.2cqw; padding: 1cqw 1.2cqw; background: #FFFDF7; outline: none;
+}
+#rxText:focus { border-color: var(--red); }
+.rx-card .tw-foot { margin: 0; }
+.rx-card .big-btn { font-size: 1.7cqw; }
+.rx-reveal h4 { margin: 0 0 .8cqw; font-weight: normal; font-size: 2cqw; color: var(--red); }
+.rx-msg { background: #FFF6E4; border-radius: 1cqw; padding: .6cqw 1cqw; margin-bottom: .6cqw; font-size: 1.45cqw; line-height: 1.45; }
+.rx-msg b { font-weight: normal; color: var(--red); margin-right: .6cqw; }
+.rx-msg span { display: block; text-align: right; font-size: 1.1cqw; color: #8A6A55; }
+.rx-reveal .big-btn { display: block; margin: 1cqw auto 0; }
+/* 방탈출 창 */
+.modal.esc-join { width: 60cqw; }
+.esc-teams { display: flex; gap: 1cqw; justify-content: center; margin-bottom: 1.2cqw; }
+.esc-teams button {
+  flex: 1; font-family: var(--font); font-size: 1.7cqw; color: var(--brown); background: #FFF6E4; border: .25cqw solid #C9A27E;
+  border-radius: 1.4cqw; padding: .8cqw; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: .3cqw;
+}
+.esc-teams button svg { width: 5cqw; height: 5cqw; }
+.esc-teams button.on { border-color: var(--red); background: #FFE3E3; box-shadow: 0 0 0 .25cqw rgba(200,32,47,.3); }
+.esc-join .gb-input { text-align: center; margin-bottom: 1cqw; }
+.esc-members-h { font-size: 1.3cqw; color: #7A5A45; margin-bottom: .5cqw; }
+.esc-members { display: grid; grid-template-columns: repeat(5, 1fr); gap: .6cqw; margin-bottom: .4cqw; }
+.esc-members input {
+  min-width: 0; font-family: var(--font); font-size: 1.5cqw; text-align: center; color: var(--brown); border: .2cqw solid #A9785A;
+  border-radius: 999px; padding: .5cqw .3cqw; background: #FFFDF7; outline: none;
+}
+.esc-members input:focus { border-color: var(--red); }
+.esc-join .tw-err { display: block; min-height: 2.2cqw; font-size: 1.35cqw; }
+.esc-join .g-btns, .esc-hintm .g-btns { justify-content: center; }
+.esc-reset { margin-top: 1cqw; font-family: var(--font); font-size: 1.1cqw; color: #A08A78; background: none; border: 0; text-decoration: underline; cursor: pointer; }
+.modal.esc-hintm { width: 44cqw; }
+#escHintText { font-size: 1.8cqw; line-height: 1.6; background: #FFF3C4; border-radius: 1.2cqw; padding: 1.2cqw 1.6cqw; margin: 0 0 1.4cqw; }
+.modal.esc-keym { width: 44cqw; }
+.esc-bigkey { width: 12cqw; height: 12cqw; margin: -7.4cqw auto .2cqw; filter: drop-shadow(0 0 1.2cqw rgba(255,212,59,.95)); }
+#escKey.on .esc-bigkey { animation: keySpin 1.1s ease-out; }
+@keyframes keySpin { from { transform: scale(.2) rotate(-200deg); opacity: 0; } 70% { transform: scale(1.15) rotate(10deg); opacity: 1; } }
+.esc-bigkey svg { width: 100%; height: 100%; }
+#escKeyText { font-size: 1.7cqw; margin: 0 0 1cqw; }
+#escKeyText b { font-weight: normal; color: var(--red); }
+#escKeyRow { justify-content: center; margin-bottom: .8cqw; }
+#escKeyRow i { width: 4.2cqw; height: 4.2cqw; }
+#escKeyLeft { font-size: 1.5cqw; color: var(--green); margin-bottom: 1.2cqw; }
+.modal.esc-final { width: 50cqw; }
+.esc-slots {
+  display: flex; justify-content: center; gap: 1cqw; width: max-content; margin: 0 auto 1.2cqw; padding: 1.2cqw 1.4cqw;
+  background: linear-gradient(#8B5A2B, #6B3F22); border: .35cqw solid var(--brown); border-radius: 1.4cqw;
+}
+.esc-slots i { width: 5cqw; height: 5cqw; border-radius: 50%; background: #3A1E0E; border: .25cqw solid #C9962B; display: flex; align-items: center; justify-content: center; }
+.esc-slots i svg { width: 85%; height: 85%; transform: translateY(-4cqw) scale(1.4); opacity: 0; transition: transform .35s cubic-bezier(.3,1.5,.5,1), opacity .2s; }
+.esc-slots i.in svg { transform: none; opacity: 1; }
+.esc-slots i.in { box-shadow: 0 0 1cqw rgba(255,212,59,.9); }
+#escFinalText { font-size: 1.6cqw; margin: 0 0 1cqw; }
+.esc-result { font-size: 1.6cqw; margin-bottom: 1.2cqw; }
+.esc-result:empty { display: none; }
+.esc-result b { font-weight: normal; color: var(--red); }
+.esc-rec { font-size: 4.2cqw; line-height: 1.25; }
+.esc-result small { font-size: 1.2cqw; color: #8A6A55; }
+#escFinalBtn { font-size: 2cqw; padding: .8cqw 3cqw; }
+#escFinalBtn:disabled { opacity: .6; }
+
+/* 방탈출 추가: 방 시계·편지·협동 게임 */
+.room-clock { font-size: 1.3cqw; color: #7A5A45; background: #F1E3CB; border-radius: 999px; padding: .2cqw .9cqw; white-space: nowrap; cursor: default; }
+.room-clock:empty { display: none; }
+.room-clock.warn { background: #FFF3BF; color: #B35C00; }
+.room-clock.over { background: var(--red); color: #fff; cursor: pointer; }
+.rm-ltitle { display: flex; align-items: center; gap: .8cqw; font-size: 1.5cqw; color: var(--red); margin-bottom: .6cqw; }
+.rm-envs { display: inline-flex; gap: .4cqw; }
+.rm-envs i { font-style: normal; width: 2.4cqw; height: 1.8cqw; border-radius: .3cqw; border: .18cqw solid var(--brown); background: #fff; font-size: 1.05cqw; display: inline-flex; align-items: center; justify-content: center; color: var(--brown); }
+.rm-envs i.now { background: #FFD43B; } .rm-envs i.ok { background: #8CE99A; }
+.rm-code { font-size: 2.6cqw; text-align: center; color: var(--red); background: #FFF3C4; border: .2cqw dashed #C9962B; border-radius: 1cqw; padding: .5cqw 1cqw; margin: .4cqw 0 1cqw; letter-spacing: .15cqw; line-height: 1.3; }
+.rm-code.mirror { font-size: 2.2cqw; }
+.rm-abc { display: grid; grid-template-columns: repeat(13, 1fr); gap: .3cqw; background: #FFFDF5; }
+.rm-abc span { display: flex; flex-direction: column; align-items: center; font-size: 1.05cqw; color: #7A5A45; border: .12cqw solid #E2CDAE; border-radius: .4cqw; padding: .15cqw 0; line-height: 1.3; }
+.rm-abc b { font-weight: normal; font-size: 1.4cqw; color: #2F4F9A; }
+.rm-clue1 { font-size: 1.6cqw; background: #FFF3C4; border-radius: .8cqw; padding: .5cqw 1cqw; display: inline-block; }
+.rm-lives i { font-style: normal; color: #D8D2C6; margin-left: .15cqw; }
+.rm-lives i.on { color: var(--red); }
+.rm-lives.hit { animation: livesHit .6s; }
+@keyframes livesHit { 20%, 60% { transform: scale(1.4); color: var(--red); } 40%, 80% { transform: scale(1); } }
+.rm-lives { display: inline-block; }
+.bd-keys { display: flex; justify-content: center; gap: .8cqw; padding: .6cqw 0; }
+.bd-keys i { width: 5cqw; height: 5cqw; filter: grayscale(1) opacity(.28); }
+.bd-keys i.on { filter: drop-shadow(0 0 .6cqw rgba(255,200,40,.9)); }
+.bd-keys svg { width: 100%; height: 100%; display: block; }
+.rm-turn b { font-weight: normal; color: var(--green); font-size: 1.8cqw; }
+.rm-pass { position: absolute; inset: 0; z-index: 5; background: rgba(40,10,15,.45); animation: fadeIn .2s; }
+.rm-pass .g-card b { font-weight: normal; color: var(--red); }
+/* 선생님 상황판 */
+#s-board {
+  background-color: #7A1020;
+  background-image: radial-gradient(circle, rgba(255,255,255,.16) 0 .22cqw, transparent .26cqw);
+  background-size: 4cqw 4cqw;
+}
+.bd-top { position: absolute; left: 2cqw; right: 2cqw; top: 1.6cqw; display: flex; align-items: center; justify-content: space-between; }
+.bd-top .mk-title { font-size: 2.6cqw; padding: .5cqw 2.4cqw; }
+.bd-clock { display: flex; align-items: baseline; gap: 1cqw; background: #FFFDF5; border: .3cqw solid var(--brown); border-radius: 999px; padding: .3cqw 2cqw; font-size: 4cqw; color: var(--red); font-variant-numeric: tabular-nums; box-shadow: 0 .35cqw 0 rgba(0,0,0,.3); }
+.bd-clock span { font-size: 1.6cqw; color: var(--brown); }
+.bd-clock.over { background: var(--red); color: #fff; } .bd-clock.over span { color: #fff; }
+.bd-grid { position: absolute; left: 2cqw; right: 2cqw; top: 9.6cqw; bottom: 2cqw; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.6cqw; }
+.bd-card {
+  position: relative; min-width: 0; display: flex; flex-direction: column; gap: 1.1cqw; background: #FFFDF5; border: .35cqw solid var(--brown);
+  border-radius: 2cqw; padding: 1.6cqw 1.4cqw 1.4cqw; box-shadow: 0 .6cqw 0 rgba(0,0,0,.3);
+}
+.bd-card.wait { opacity: .6; }
+.bd-card.fin { background: #FFF6D6; box-shadow: 0 0 0 .4cqw #FFD43B, 0 .6cqw 0 rgba(0,0,0,.3); }
+.bd-head { display: flex; align-items: center; gap: .8cqw; font-size: 2.6cqw; }
+.bd-head svg { width: 5cqw; height: 5cqw; flex: none; }
+.bd-head b { font-weight: normal; flex: 1; }
+.bd-rank { font-size: 2.2cqw; color: #fff; background: #8A7A6B; border-radius: 999px; padding: .1cqw 1.2cqw; border: .2cqw solid var(--brown); }
+.bd-rank.r1 { background: #E0A800; } .bd-rank.r2 { background: #9AA5B1; } .bd-rank.r3 { background: #C9773A; }
+.bd-mem { font-size: 1.4cqw; color: #8A6A55; margin-top: -.6cqw; }
+.bd-path { display: flex; align-items: flex-start; }
+.bd-node { display: flex; flex-direction: column; align-items: center; gap: .3cqw; width: 4.8cqw; flex: none; }
+.bd-node i { width: 3.6cqw; height: 3.6cqw; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-style: normal; font-size: 1.8cqw; background: #E3DCCF; color: #7A7064; border: .25cqw solid var(--brown); }
+.bd-node i svg { width: 80%; height: 80%; }
+.bd-node span { font-size: 1.15cqw; color: #7A5A45; white-space: nowrap; }
+.bd-node.ok i { background: #FFF3C4; }
+.bd-node.now i { background: var(--red); color: #fff; animation: badgePulse .9s infinite alternate; }
+.bd-line { flex: 1; min-width: .2cqw; height: .35cqw; background: #D8CBB4; margin-top: 1.65cqw; border-radius: 1cqw; }
+.bd-status { font-size: 1.7cqw; background: #F3EBDD; border-radius: 1cqw; padding: .7cqw 1cqw; text-align: center; }
+.bd-status b { font-weight: normal; color: var(--red); }
+.bd-status.over { background: #FFE3E3; }
+.bd-status.hot { background: #FFF3BF; color: #B35C00; }
+.bd-done { text-align: center; font-size: 2.4cqw; color: var(--red); background: #FFF3BF; border-radius: 1cqw; padding: .6cqw; }
+.bd-rec { font-size: 4.4cqw; color: var(--brown); line-height: 1.1; font-variant-numeric: tabular-nums; }
+.bd-stats { margin-top: auto; display: flex; justify-content: space-between; font-size: 1.3cqw; color: #7A5A45; border-top: .2cqw dashed #E2CDAE; padding-top: .8cqw; }
+.bd-stats b { font-weight: normal; color: var(--brown); font-size: 1.6cqw; }
+body.board #previewTag { opacity: .5; }
+
+/* 개인전 */
+.esc-town { font-family: var(--font); font-size: 1.15cqw; color: #fff; background: var(--green); border: .15cqw solid #145A32; border-radius: 999px; padding: .15cqw .8cqw; cursor: pointer; margin-left: .3cqw; }
+.esc-reward { margin-top: .8cqw; font-size: 1.7cqw; background: #E7F7EC; color: var(--green); border-radius: 999px; padding: .3cqw 1.4cqw; display: inline-block; }
+.esc-reward b { font-weight: normal; color: var(--red); font-size: 2.2cqw; }
+.esc-inbox { margin-top: .8cqw; text-align: left; max-height: 12cqw; overflow-y: auto; }
+.esc-inbox:empty { display: none; }
+.esc-inbox h5 { margin: 0 0 .4cqw; font-weight: normal; font-size: 1.4cqw; color: var(--red); }
+.bd-grid.many { grid-template-columns: repeat(4, 1fr); grid-template-rows: 1fr 1fr; gap: 1.2cqw; }
+.bd-grid.many .bd-card { gap: .6cqw; padding: 1cqw 1cqw .9cqw; border-radius: 1.4cqw; }
+.bd-grid.many .bd-head { font-size: 2cqw; }
+.bd-grid.many .bd-head svg { width: 3.4cqw; height: 3.4cqw; }
+.bd-grid.many .bd-rank { font-size: 1.5cqw; padding: 0 .8cqw; }
+.bd-grid.many .bd-keys { gap: .4cqw; padding: 0; }
+.bd-grid.many .bd-keys i { width: 3.6cqw; height: 3.6cqw; }
+.bd-grid.many .bd-path { display: none; }
+.bd-grid.many .bd-status { font-size: 1.3cqw; padding: .4cqw .6cqw; }
+.bd-grid.many .bd-done { font-size: 1.6cqw; padding: .3cqw; }
+.bd-grid.many .bd-rec { font-size: 3cqw; }
+.bd-grid.many .bd-stats { font-size: 1.05cqw; padding-top: .5cqw; }
+.bd-grid.many .bd-stats b { font-size: 1.3cqw; }
+
+/* ===== 크리스마스 마켓 (배경 그림) ===== */
+#s-market { background: #5A3821; }
+.mk-nav {
+  position: absolute; left: 23.8%; right: .8%; top: 1.2%; height: 7.4%; display: flex; align-items: center; gap: .8cqw; z-index: 3;
+  background: linear-gradient(#FFFBF1, #F6E7CB); border: .25cqw solid var(--brown); border-radius: 999px; padding: 0 .8cqw 0 1.6cqw; box-shadow: 0 .3cqw 0 rgba(60,30,15,.45);
+}
+.mk-hello { font-size: 1.5cqw; white-space: nowrap; }
+.mk-nav .mk-pt { margin-left: auto; font-size: 1.4cqw; white-space: nowrap; }
+.mk-nav .mk-pt b { color: var(--red); font-weight: normal; font-size: 1.8cqw; }
+.mk-nav .small-btn { font-size: 1.2cqw; white-space: nowrap; }
+#mkPromiseBtn { background: #FFF3C4; border-color: #C9962B; }
+.mk-tab2 {
+  position: absolute; top: 29.6%; height: 7.8%; z-index: 3; font-family: var(--font); font-size: 2.1cqw; color: #fff; cursor: pointer;
+  border: .3cqw solid #fff; border-radius: 1.4cqw; box-shadow: 0 0 0 .22cqw var(--brown), 0 .35cqw 0 .2cqw rgba(60,30,15,.5); text-shadow: 0 .15cqw 0 rgba(0,0,0,.25);
+  transition: transform .12s;
+}
+.mk-tab2.t-snack { background: linear-gradient(#F25560, #D52A35); }
+.mk-tab2.t-goods { background: linear-gradient(#3DB36A, #1F8A4C); }
+.mk-tab2.t-coupon { background: linear-gradient(#FFE27A, #F5C342); color: var(--brown); text-shadow: none; }
+.mk-tab2.t-roul { background: linear-gradient(#A97BE6, #7C4DC9); }
+.mk-tab2:not(.on) { filter: saturate(.7); opacity: .9; }
+.mk-tab2.on { transform: translateY(-.3cqw); filter: none; box-shadow: 0 0 0 .22cqw var(--brown), 0 0 1.4cqw .3cqw rgba(255,240,170,.95); }
+.mk-tab2.on::after {
+  content: ''; position: absolute; left: 50%; bottom: -1.3cqw; margin-left: -1cqw; border: 1cqw solid transparent; border-top-color: var(--brown); border-bottom: 0;
+}
+.mk-shelf { position: absolute; left: 22.3%; top: 39.9%; width: 52.2%; height: 51.8%; background: #FFF8E7; border-radius: 1.2cqw; overflow: hidden; z-index: 2; }
+.mk-shelf .mk-main { position: absolute; inset: 0; overflow-y: auto; background: none; border: 0; border-radius: 0; padding: .8cqw 1cqw 1.4cqw; scrollbar-width: thin; }
+.mk-shelf .mk-main[hidden] { display: none; }
+.mk-cat2 { display: flex; align-items: baseline; gap: .8cqw; margin: .4cqw .2cqw .6cqw; }
+.mk-cat2 .nm { font-size: 1.5cqw; color: #fff; background: var(--green); border-radius: .6cqw; padding: .1cqw .9cqw; }
+.mk-cat2 .tip { font-size: 1.15cqw; color: #8A6A55; }
+.mk-grid2 { display: grid; grid-template-columns: repeat(5, 1fr); gap: .8cqw; margin-bottom: 1cqw; }
+.mk-card2 {
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: .25cqw; text-align: center;
+  background: #FFFDF6; border: .2cqw solid #E7D3B3; border-radius: 1.2cqw; padding: .7cqw .5cqw .7cqw; box-shadow: 0 .25cqw 0 rgba(90,56,33,.18);
+}
+.mk-card2.in { border-color: var(--green); box-shadow: 0 0 0 .2cqw var(--green), 0 .25cqw 0 rgba(90,56,33,.18); }
+.mk-card2 .mk-ic { width: 6.4cqw; height: 6.4cqw; background: none; }
+.mk-card2 .mk-name { font-size: 1.2cqw; line-height: 1.2; min-height: 2.9cqw; }
+.mk-card2 .mk-price { display: inline-flex; align-items: center; gap: .3cqw; font-size: 1.4cqw; color: var(--red); background: #FFF0C8; border-radius: 999px; padding: .05cqw .8cqw .05cqw .25cqw; }
+.mk-card2 .mk-price i { width: 1.5cqw; height: 1.5cqw; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #FFE680, #F0B400); border: .12cqw solid #B57F00; }
+.mk-card2 .mk-meta { font-size: .95cqw; min-height: 1.4cqw; }
+.mk-card2 .mk-meta .hurry { background: #FFE3E3; color: var(--red); }
+.mk-add {
+  font-family: var(--font); font-size: 1.3cqw; color: #fff; background: linear-gradient(#36A862, #1F7A45); border: .18cqw solid #145A32; border-radius: 999px;
+  padding: .2cqw 1.6cqw; cursor: pointer; box-shadow: 0 .2cqw 0 #145A32;
+}
+.mk-add.in { background: #FFF; color: var(--green); border-color: var(--green); box-shadow: none; padding: .2cqw .9cqw; }
+.mk-add { white-space: nowrap; }
+.mk-card2 .mk-qty { margin-top: 0; }
+.mk-card2 .mk-qty button { width: 2.2cqw; height: 2.2cqw; font-size: 1.3cqw; }
+.mk-bought2 { font-size: 1.2cqw; color: var(--green); padding: .2cqw 0; }
+.mk-bought2.out { color: #8A7A6B; }
+.mk-card2.soldout { filter: grayscale(1); opacity: .65; }
+.mk-card2.done-buy { opacity: .8; }
+.mk-card2 .mk-peek-btn { right: .4cqw; top: .4cqw; width: 2.4cqw; height: 2.4cqw; }
+.mk-card2 .mk-hot { left: -.4cqw; top: -.6cqw; }
+.mk-roul { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle, #FFF8E7, #F6E4C2); }
+.mk-roul[hidden] { display: none; }
+.mk-roul .rl-wheel-wrap { width: 23cqw; height: 23cqw; margin-top: 1.6cqw; }
+.mk-roul .rl-pointer { top: -1.8cqw; width: 3.4cqw; height: 3.8cqw; margin-left: -1.7cqw; }
+.mk-roul .rl-hub { width: 5cqw; height: 5cqw; margin: -2.5cqw 0 0 -2.5cqw; font-size: 1.6cqw; }
+.mk-signcover {
+  position: absolute; left: 79.8%; top: 42.4%; width: 15.4%; height: 6%; z-index: 3; display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(#6B3F22, #4A2814); color: #FFF3D6; border: .25cqw solid #F4C766; border-radius: 999px; font-size: 2.2cqw;
+}
+.mk-signcover[hidden] { display: none; }
+.mk-cart2 {
+  position: absolute; left: 76.7%; top: 49.4%; width: 21.2%; height: 36%; z-index: 2; display: flex; flex-direction: column;
+  background: #FFF8E7; border-radius: 1cqw; padding: .6cqw .8cqw .8cqw;
+}
+.mk-cart2[hidden] { display: none; }
+.mk-cart2 .mk-cart-list { flex: 1; min-height: 0; overflow-y: auto; gap: .35cqw; }
+.mk-cart2 .mk-line { font-size: 1.05cqw; padding: .2cqw .5cqw; background: #FFFDF6; border: .12cqw solid #EEDCC0; }
+.mk-cart2 .mk-line .n { line-height: 1.25; }
+.mk-cart2 .mk-line svg { width: 2.2cqw; height: 2.2cqw; }
+.mk-cart2 .mk-empty { margin-top: 1.4cqw; font-size: 1.15cqw; }
+.mk-cart2 .mk-empty b { font-weight: normal; color: var(--green); }
+.mk-cart2 .mk-sum { font-size: 1.15cqw; line-height: 1.7; margin-top: .4cqw; padding-top: .3cqw; }
+.mk-cart2 .mk-sum > div { display: flex; align-items: center; }
+.mk-cart2 .mk-sum b { float: none; margin-left: auto; }
+.mk-cart2 .mk-sum b { font-size: 1.5cqw; }
+.mk-cart2 .mk-clear { margin-left: .4cqw; font-size: .95cqw; padding: 0 .6cqw; }
+.mk-cart2 .mk-err { font-size: 1cqw; min-height: 1.4cqw; margin: 0; }
+.mk-orderbtn { font-size: 2cqw !important; padding: .55cqw !important; }
+.mk-orderbtn:disabled { filter: grayscale(.8); opacity: .6; }
+.rl-side2 { gap: .5cqw; }
+.rl-side2 .gc-info { font-size: 1.2cqw; padding: .5cqw 1cqw; line-height: 1.6; }
+.rl-side2 .rl-go { font-size: 1.7cqw; padding: .5cqw; }
+.rl-side2 .gc-msg { font-size: 1.05cqw; min-height: 1.4cqw; }
+.rl-side2 .rl-hist { flex: 1; min-height: 0; padding: .4cqw .8cqw; border-width: .2cqw; }
+.rl-side2 .rl-hist h5 { font-size: 1.2cqw; margin-bottom: .2cqw; }
+.rl-side2 .rl-h { font-size: 1.05cqw; padding: .15cqw 0; }
+.modal.mk-promise { width: 46cqw; text-align: left; }
+.mk-promise h3 { text-align: center; }
+.mk-promise ol { font-size: 1.6cqw; line-height: 1.9; margin: 0 0 1.4cqw; padding-left: 2.4cqw; }
+.mk-notice { font-size: 1.35cqw; background: #FFF3C4; border-radius: 1cqw; padding: .6cqw 1.2cqw; margin-bottom: .8cqw; }
+.mk-notice:empty { display: none; }
+.mk-promise .big-btn { display: block; margin: 0 auto; }
+
 @media (prefers-reduced-motion: reduce) { .screen.on { animation: none; } .hot { transition: none; } }
 </style>
 </head>
@@ -777,6 +1212,7 @@ body {
     </label>
     <button class="hot pill" id="loginBtn" style="left:37.3%;top:80.4%;width:25.4%;height:9.2%" aria-label="마을로 입장하기"></button>
     <div class="login-msg" id="loginMsg"></div>
+    <button class="esc-entry" id="escEntry">산타 마을 탈출 · 팀으로 입장</button>
   </section>
 
   <!-- 2. 마을 지도 -->
@@ -800,6 +1236,7 @@ body {
     <button class="hot" data-go="door" style="left:40%;top:64%;width:21%;height:32%" aria-label="중3으로 향하는 문"></button>
     <button class="hot" data-go="guestbook" style="left:63%;top:61%;width:22%;height:24%" aria-label="방명록"></button>
     <div class="tree-badge" id="mapTreeBadge" style="left:50.6%;top:54.6%">장식 0개</div>
+    <div class="esc-layer" id="escLayer"></div>
     <div class="chip"><span id="chipName"></span><span class="pt" id="chipPt"></span><button data-music="1" class="mus">캐럴 끄기</button><button id="logoutBtn">나가기</button></div>
     <button class="hgift" data-hid="h1" style="left:4.4%;top:45%;--r:-12deg" aria-label="숨은 선물"></button>
   </section>
@@ -938,41 +1375,85 @@ body {
 
   <!-- 10. 크리스마스 마켓 -->
   <section class="screen" id="s-market">
-    <div class="mk-top">
-      <div class="mk-title">크리스마스 마켓</div>
-      <div class="mk-tabs"><button class="mk-tab on" data-mtab="shop">물건 사기</button><button class="mk-tab" data-mtab="roul">룰렛</button></div>
-      <div class="mk-pt">내 포인트 <b id="mkPt">-</b></div>
+    <img class="bg" alt="" data-img="market">
+    <div class="mk-nav">
+      <span class="mk-hello" id="mkHello"></span>
+      <span class="mk-pt">내 포인트 <b id="mkPt">-</b></span>
+      <button class="small-btn" id="mkPromiseBtn">마켓 약속</button>
       <button class="small-btn mus" data-music="1">캐럴 끄기</button>
       <button class="small-btn" data-go="map">마을로 돌아가기</button>
     </div>
-    <div class="mk-body" id="mkShop">
+    <button class="mk-tab2 t-snack on" data-mtab="snack" style="left:24.7%;width:11.6%">간식</button>
+    <button class="mk-tab2 t-goods" data-mtab="goods" style="left:36.9%;width:11.2%">문구·굿즈</button>
+    <button class="mk-tab2 t-coupon" data-mtab="coupon" style="left:48.5%;width:12.6%">쿠폰·티켓</button>
+    <button class="mk-tab2 t-roul" data-mtab="roul" style="left:61.5%;width:12.5%">룰렛</button>
+    <div class="mk-shelf">
       <div class="mk-main" id="mkMain"></div>
-      <div class="mk-cart">
-        <h4>장바구니 <button class="mk-clear" id="mkClear">비우기</button></h4>
-        <div class="mk-cart-list" id="mkCartList"></div>
-        <div class="mk-sum">
-          <div>합계 <b id="mkTotal">0원</b></div>
-          <div>주문 후 남는 포인트 <b id="mkAfter">-</b></div>
-        </div>
-        <div class="mk-err" id="mkErr"></div>
-        <button class="big-btn" id="mkOrder">주문하기</button>
-      </div>
-    </div>
-    <div class="mk-body" id="mkRoul" hidden>
-      <div class="rl-left">
+      <div class="mk-roul" id="mkRoul" hidden>
         <div class="rl-wheel-wrap">
           <div class="rl-pointer"></div>
           <div class="rl-wheel" id="rlWheel"></div>
           <div class="rl-hub">GO</div>
         </div>
       </div>
-      <div class="rl-side">
-        <div class="gc-info"><div>한 번에 <b id="rlCost">1,000원</b></div><div>남은 기회 <b id="rlLeft">-</b></div><div>내 포인트 <b id="rlPt">-</b></div></div>
-        <button class="big-btn rl-go" id="rlGo">룰렛 돌리기!</button>
-        <div class="gc-msg" id="rlMsg"></div>
-        <div class="rl-hist"><h5>내 룰렛 기록</h5><div id="rlHist"></div></div>
-      </div>
     </div>
+    <div class="mk-signcover" id="mkSign" hidden>룰렛</div>
+    <div class="mk-cart2" id="mkCartBox">
+      <div class="mk-cart-list" id="mkCartList"></div>
+      <div class="mk-sum">
+        <div>총 금액 <button class="mk-clear" id="mkClear">비우기</button><b id="mkTotal">0원</b></div>
+        <div>주문 후 남는 포인트 <b id="mkAfter">-</b></div>
+      </div>
+      <div class="mk-err" id="mkErr"></div>
+      <button class="big-btn mk-orderbtn" id="mkOrder">주문하기</button>
+    </div>
+    <div class="mk-cart2 rl-side2" id="rlSide" hidden>
+      <div class="gc-info"><div>한 번에 <b id="rlCost">1,000원</b></div><div>남은 기회 <b id="rlLeft">-</b></div><div>내 포인트 <b id="rlPt">-</b></div></div>
+      <button class="big-btn rl-go" id="rlGo">룰렛 돌리기!</button>
+      <div class="gc-msg" id="rlMsg"></div>
+      <div class="rl-hist"><h5>내 룰렛 기록</h5><div id="rlHist"></div></div>
+    </div>
+  </section>
+
+  <!-- 방탈출: 오프닝 -->
+  <section class="screen" id="s-escopen">
+    <img class="bg" alt="" data-img="map">
+    <div class="esc-letter">
+      <div class="esc-santa" id="escSanta"></div>
+      <h2>산타 마을 탈출</h2>
+      <p class="esc-story">얘들아, 메리 크리스마스! 나는 장난꾸러기 산타야.
+너희가 중3으로 가 버리는 게 너무 아쉬워서, 마을 문을 몽땅 잠가 버렸지 뭐야!
+마을 곳곳에 <b>열쇠 5개</b>를 숨겨 놨어. 자정이 되기 전에 다 찾으면
+<b>중3으로 향하는 문</b>을 열어 줄게. 단, 문제는 쉽지 않을걸? 호호호!</p>
+      <div class="esc-teamline" id="escTeamLine"></div>
+      <div class="esc-rules" id="escRules"></div>
+      <button class="big-btn" id="escStart">탈출 시작!</button>
+    </div>
+  </section>
+
+  <!-- 방탈출: 방 -->
+  <section class="screen" id="s-room">
+    <img class="bg room-bg" alt="" id="roomBg">
+    <div class="room-top">
+      <div class="room-no" id="roomNo"></div>
+      <div class="room-title"><b id="roomTitle"></b><span id="roomSub"></span></div>
+      <span class="room-clock" id="roomClock"></span>
+      <div class="esc-keys" id="roomKeys"></div>
+      <b class="esc-time"></b>
+      <button class="small-btn" id="roomHint">힌트</button>
+      <button class="small-btn mus" data-music="1">캐럴 끄기</button>
+      <button class="small-btn" id="roomBack">지도로</button>
+    </div>
+    <div class="room-body" id="roomBody"></div>
+  </section>
+
+  <!-- 선생님 상황판 -->
+  <section class="screen" id="s-board">
+    <div class="bd-top">
+      <div class="mk-title">산타 마을 탈출 · 실시간 상황판</div>
+      <div class="bd-clock" id="bdClock"></div>
+    </div>
+    <div class="bd-grid" id="bdGrid"></div>
   </section>
 
   <button id="musicBtn" aria-label="캐럴 끄기">
@@ -1035,6 +1516,18 @@ body {
     <div class="hm-grid" id="hmGrid"></div>
     <button class="big-btn" id="hmClose">찾으러 가기!</button>
   </div></div>
+  <div class="modal-bg" id="mkPromise"><div class="modal mk-promise">
+    <h3>크리스마스 마켓 약속</h3>
+    <div class="mk-notice" id="mkNotice"></div>
+    <ol>
+      <li>살 물건은 미리 정해 오기</li>
+      <li>모든 물건은 종류별로 하나씩만 살 수 있어요</li>
+      <li>주문하고 주문번호를 선생님께 보여 주기</li>
+      <li>룰렛 상품은 당첨 화면을 선생님께 보여 주고 받기</li>
+      <li>면제권은 다른 사람에게 줄 수 없어요 (간식은 가능)</li>
+    </ol>
+    <button class="big-btn" id="mkPromiseOk">약속할게!</button>
+  </div></div>
   <div class="modal-bg" id="mkDone"><div class="modal mk-done">
     <h3>주문 완료!</h3>
     <div class="mk-no">주문번호 <b id="mkNo"></b></div>
@@ -1057,6 +1550,36 @@ body {
     <p class="rb-guide" id="rlResGuide"></p>
     <button class="big-btn" id="rlResClose">확인</button>
   </div></div>
+  <div class="modal-bg" id="escJoin"><div class="modal esc-join">
+    <h3>산타 마을 탈출 · 팀 입장</h3>
+    <div class="esc-teams" id="escTeams"></div>
+    <input id="escCode" class="gb-input" placeholder="팀 코드" inputmode="numeric" autocomplete="off" aria-label="팀 코드">
+    <div class="esc-members-h">팀원 이름 (2~5명, 이미 시작한 팀은 안 적어도 돼)</div>
+    <div class="esc-members" id="escMembers"></div>
+    <div class="tw-err" id="escJoinErr"></div>
+    <div class="g-btns"><button class="big-btn light" id="escJoinCancel">취소</button><button class="big-btn" id="escJoinOk">입장하기</button></div>
+    <button class="esc-reset" id="escReset">이 기기의 탈출 기록 지우기 (선생님용)</button>
+  </div></div>
+  <div class="modal-bg" id="escHint"><div class="modal esc-hintm">
+    <h3 id="escHintTitle">산타의 힌트</h3>
+    <p id="escHintText"></p>
+    <div class="g-btns" id="escHintBtns"></div>
+  </div></div>
+  <div class="modal-bg" id="escKey"><div class="modal esc-keym">
+    <div class="esc-bigkey" id="escBigKey"></div>
+    <h3>열쇠 획득!</h3>
+    <p id="escKeyText"></p>
+    <div class="esc-keys" id="escKeyRow"></div>
+    <div id="escKeyLeft"></div>
+    <button class="big-btn" id="escKeyOk">지도로 돌아가기</button>
+  </div></div>
+  <div class="modal-bg" id="escFinal"><div class="modal esc-final">
+    <h3 id="escFinalTitle"></h3>
+    <div class="esc-slots" id="escSlots"></div>
+    <p id="escFinalText"></p>
+    <div class="esc-result" id="escResult"></div>
+    <button class="big-btn" id="escFinalBtn"></button>
+  </div></div>
   <div class="modal-bg" id="pickModal"><div class="modal"><h3>나는 어느 반이야?</h3><div class="choices" id="pickList"></div></div></div>
 </div>
 
@@ -1064,7 +1587,7 @@ body {
 (function () {
   var S = window.SHARED;
   var V = S.VERSION;
-  var NEED_VERSION = 14;
+  var NEED_VERSION = 18;
   if (V < NEED_VERSION || !window.Games) {
     setTimeout(function () { toast('파일이 일부 예전 버전이야!<br><span style="font-size:1.5cqw">index.html·shared.js·games.js를 같이 올리고 새로고침해 줘.</span>'); }, 800);
   }
@@ -1081,6 +1604,14 @@ body {
   // ---------- 미리보기용 가짜 데이터 ----------
   var FAKE_STUDENTS = [
     { name: '산타', code: '1225', grade: 5, teacher: '루돌프', points: 12000 },
+    { name: '김태유', code: '2581', grade: '', teacher: '모의 테스트', points: 3000 },
+    { name: '손주아', code: '7314', grade: '', teacher: '모의 테스트', points: 3000 },
+    { name: '김지수', code: '4096', grade: '', teacher: '모의 테스트', points: 3000 },
+    { name: '류지혜', code: '6823', grade: '', teacher: '모의 테스트', points: 3000 },
+    { name: '정미건', code: '3157', grade: '', teacher: '모의 테스트', points: 3000 },
+    { name: '백혜란', code: '9462', grade: '', teacher: '모의 테스트', points: 3000 },
+    { name: '이예지', code: '5708', grade: '', teacher: '모의 테스트', points: 3000 },
+    { name: '이현애', code: '1849', grade: '', teacher: '모의 테스트', points: 3000 },
     { name: '김덕배', code: '11111111', grade: 4, teacher: '김', points: 12000 },
     { name: '이하늘', code: '1234', grade: 4, teacher: '박', points: 8500 },
     { name: '이하늘', code: '1234', grade: 5, teacher: '최', points: 6000 },
@@ -1106,7 +1637,7 @@ body {
         if (action === 'login') {
           var list = FAKE_STUDENTS.filter(function (s) {
             return s.name === d.name && s.code === d.code &&
-              (!d.grade || (s.grade === d.grade && s.teacher === d.teacher));
+              (!d.grade || (String(s.grade) === String(d.grade) && s.teacher === d.teacher));
           });
           if (!list.length) return ok({ ok: false, msg: '이름이나 초대코드를 다시 확인해 줘!' });
           if (list.length > 1) return ok({ ok: true, pick: list.map(function (s) { return { grade: s.grade, teacher: s.teacher }; }) });
@@ -1115,6 +1646,73 @@ body {
           return ok({ ok: true, student: { name: s.name, grade: s.grade, teacher: s.teacher, points: s.points } });
         }
         if (action === 'gameScore') return ok({ ok: true });
+        if (action === 'escJoin' && d.solo) {
+          var sj = FAKE_STUDENTS.filter(function (x) { return x.name === d.name && x.code === d.code; });
+          if (!sj.length) return ok({ ok: false, msg: '이름이나 초대코드를 다시 확인해 줘!' });
+          var s1 = sj[0], tid = 'p:' + S.studentKey(s1), es1 = fakeEsc(tid);
+          if (!es1) {
+            var others = FAKE_STUDENTS.filter(function (x) { return x !== s1 && (!s1.grade ? !x.grade : x.grade === s1.grade && x.teacher === s1.teacher); }).map(function (x) { return x.name; });
+            var rnd1 = S.seeded(tid);
+            es1 = { team: tid, solo: true, members: [s1.name], target: others.length ? others[Math.floor(rnd1() * others.length)] : '산타',
+              char: ['posu', 'wabi', 'dibi', 'kkomi', 'sora', 'bora'][Math.floor(rnd1() * 6)],
+              startedAt: null, keys: [], hints: {}, free: {}, skips: {}, offered: {}, prog: {}, roomStart: {}, relay: [], finishedAt: null };
+            try { localStorage.setItem('cv-esc-' + tid, JSON.stringify(es1)); } catch (e) {}
+          }
+          return ok({ ok: true, state: es1, student: { name: s1.name, grade: s1.grade, teacher: s1.teacher, points: s1.points } });
+        }
+        if (action === 'escRelay') {
+          var rl = []; try { rl = JSON.parse(localStorage.getItem('cv-relay') || '[]'); } catch (e) {}
+          rl.push({ from: d.from, to: d.to, msg: d.msg, time: Date.now() });
+          try { localStorage.setItem('cv-relay', JSON.stringify(rl)); } catch (e) {}
+          return ok({ ok: true });
+        }
+        if (action === 'escInbox') {
+          var rl2 = []; try { rl2 = JSON.parse(localStorage.getItem('cv-relay') || '[]'); } catch (e) {}
+          return ok({ ok: true, items: rl2.filter(function (x) { return x.to === d.name; }) });
+        }
+        if (action === 'escJoin') {
+          var T9 = S.ESCAPE.teams.filter(function (t) { return t.id === d.team; })[0];
+          if (!T9) return ok({ ok: false, msg: '팀을 골라 줘!' });
+          if (String(d.code || '').trim() !== T9.code) return ok({ ok: false, msg: '팀 코드가 틀렸어!' });
+          var es9 = fakeEsc(d.team);
+          if (!es9) {
+            var mem9 = (d.members || []).map(function (x) { return String(x).trim(); }).filter(Boolean).slice(0, 5);
+            if (mem9.length < 2) return ok({ ok: false, msg: '팀원 이름을 2명 이상 적어 줘!' });
+            es9 = { team: T9.id, members: mem9, startedAt: null, keys: [], hints: {}, free: {}, skips: {}, offered: {}, prog: {}, roomStart: {}, relay: [], finishedAt: null };
+            try { localStorage.setItem('cv-esc-' + T9.id, JSON.stringify(es9)); } catch (e) {}
+          }
+          return ok({ ok: true, state: es9 });
+        }
+        if (action === 'escState') {
+          var es8 = fakeEsc(d.team); if (!es8) return ok({ ok: false });
+          var st8 = es8.solo ? fakeStu(d) : null;
+          return ok({ ok: true, state: es8, student: st8 ? { name: st8.name, grade: st8.grade, teacher: st8.teacher, points: st8.points } : null });
+        }
+        if (action === 'escBoard') {
+          if (S.ESCAPE.mode === 'solo') {
+            return ok({ ok: true, teams: FAKE_STUDENTS.filter(function (x) { return x.teacher === '모의 테스트'; }).map(function (x, i) {
+              var id = 'p:' + S.studentKey(x), e1 = fakeEsc(id);
+              return { id: id, name: x.name, char: (e1 && e1.char) || ['posu', 'wabi', 'dibi', 'kkomi', 'sora', 'bora'][i % 6], state: e1 };
+            }) });
+          }
+          return ok({ ok: true, teams: S.ESCAPE.teams.map(function (t) { return { id: t.id, name: t.name, char: t.char, state: fakeEsc(t.id) }; }) });
+        }
+        if (action === 'escSave') {
+          var prev = fakeEsc(d.team), nst = d.state, out = { ok: true };
+          if (prev && prev.reward) nst.reward = prev.reward;
+          if (nst.finishedAt && !nst.reward) {
+            var order = 1;
+            Object.keys(localStorage).forEach(function (k) { if (k.indexOf('cv-esc-') === 0 && k !== 'cv-esc-' + d.team) { try { if (JSON.parse(localStorage.getItem(k)).reward) order++; } catch (e) {} } });
+            nst.reward = { amount: S.escReward(nst.keys.length, order), order: order };
+            out.reward = nst.reward;
+            if (nst.solo) {
+              var sx = FAKE_STUDENTS.filter(function (x) { return 'p:' + S.studentKey(x) === d.team; })[0];
+              if (sx) { sx.points += nst.reward.amount; out.points = sx.points; }
+            }
+          }
+          try { localStorage.setItem('cv-esc-' + d.team, JSON.stringify(nst)); } catch (e) {}
+          return ok(out);
+        }
         if (action === 'shopList') return ok(fakeShop(d));
         if (action === 'order') {
           var stu7 = fakeStu(d); if (!stu7) return ok({ ok: false, msg: '학생 정보를 찾을 수 없어!' });
@@ -1240,6 +1838,9 @@ body {
     ['bell', '선생님 감사합니다', '전우진'], ['star', '원하는 고등학교 가기', '홍서아'], ['heart', '우리 반 최고!', '고은우'],
     ['gift', '매일 같이 먹던 간식', '문하린'], ['snow', '나야 힘내!', '양준서']
   ];
+  function fakeEsc(id) {
+    try { return JSON.parse(localStorage.getItem('cv-esc-' + id) || 'null'); } catch (e) { return null; }
+  }
   function fakeStu(d) { return FAKE_STUDENTS.filter(function (x) { return x.name === d.name && x.grade === d.grade && x.teacher === d.teacher; })[0]; }
   function fakeShopStore() {
     try { var a = JSON.parse(localStorage.getItem('cv-shop') || 'null'); if (a) return a; } catch (e) {}
@@ -1327,18 +1928,21 @@ body {
   api('ping'); // 서버 미리 깨우기
 
   // ---------- 화면 이동 ----------
-  var screens = ['invite', 'map', 'gameland', 'quizhouse', 'tree', 'award', 'post', 'guestbook', 'door', 'market', 'game'];
+  var screens = ['invite', 'map', 'gameland', 'quizhouse', 'tree', 'award', 'post', 'guestbook', 'door', 'market', 'game', 'escopen', 'room', 'board'];
   function go(name) {
-    if (name !== 'invite' && !me) name = 'invite';
+    if (name !== 'invite' && name !== 'board' && !me) name = 'invite';
     screens.forEach(function (n) { document.getElementById('s-' + n).classList.toggle('on', n === name); });
-    document.getElementById('musicBtn').style.display = ['gameland','quizhouse','tree','door'].indexOf(name) >= 0 ? 'flex' : 'none';
+    var escOn = document.body.classList.contains('escape');
+    document.getElementById('musicBtn').style.display = ['gameland','quizhouse','tree','door','escopen'].indexOf(name) >= 0 || (escOn && name === 'map') ? 'flex' : 'none';
+    if (escOn && name === 'map' && typeof Esc !== 'undefined') Esc.renderMap();
     if ((name === 'tree' || name === 'map') && me && typeof Tree !== 'undefined') Tree.load();
     if (name === 'post' && me && typeof Post !== 'undefined') Post.load();
-    if (name === 'market' && me && typeof Shop !== 'undefined') Shop.tab('shop');
+    if (name === 'market' && me && typeof Shop !== 'undefined') Shop.enter();
     if (name === 'guestbook' && me && typeof Guest !== 'undefined') Guest.load();
     try { sessionStorage.setItem('cv-screen', name === 'game' ? 'gameland' : name); } catch (e) {}
   }
   document.addEventListener('click', function (e) {
+    if (typeof Esc !== 'undefined' && Esc.active() && Esc.route(e)) return;
     var b = e.target.closest('[data-go]');
     if (b) { go(b.dataset.go); return; }
     if (e.target.closest('[data-music]')) { Music.toggle(); return; }
@@ -1391,7 +1995,7 @@ body {
     api('login', d).then(function (r) {
       if (!r.ok) { setMsg(r.msg || '다시 시도해 줘!', true); return; }
       if (r.pick) { showPick(r.pick); setMsg(''); return; }
-      onLogin(r.student);
+      onLogin(Object.assign(r.student, { code: code }));
     }).catch(function () { setMsg('연결이 느려요. 잠시 후 다시 눌러 줘!', true); });
   }
   function showPick(list) {
@@ -1407,6 +2011,8 @@ body {
   }
   function onLogin(st) {
     me = st;
+    document.body.classList.remove('escape');
+    try { sessionStorage.removeItem('cv-esc'); } catch (e) {}
     try { sessionStorage.setItem('cv-me', JSON.stringify(st)); } catch (e) {}
     setMsg('');
     document.getElementById('chipName').textContent = st.name + '님';
@@ -1607,7 +2213,7 @@ body {
     layer.addEventListener('click', function (e) { var o = e.target.closest('.orn'); if (o) view(+o.dataset.i); });
     return { load: load, openWrite: openWrite, isLoaded: function () { return loaded; } };
   })();
-  function who() { return me ? { name: me.name, grade: me.grade, teacher: me.teacher } : {}; }
+  function who() { return me ? { name: me.name, grade: me.grade, teacher: me.teacher, code: me.code } : {}; }
 
   // ---------- 비밀 우체국 ----------
   var Post = (function () {
@@ -1821,7 +2427,7 @@ body {
       ps.forEach(function (p, i) { timers.push(setTimeout(function () { p.classList.add('show'); }, 1700 + i * 900)); });
       timers.push(setTimeout(function () { sign.classList.add('show'); btn.classList.add('show'); }, 1700 + ps.length * 900));
     }
-    function close() { clear(); box.classList.remove('on', 'ready'); go('map'); }
+    function close() { clear(); box.classList.remove('on', 'ready'); if (typeof Esc !== 'undefined' && Esc.afterDoor()) return; go('map'); }
     document.getElementById('doorClose').onclick = close;
     return { open: open, close: close };
   })();
@@ -1902,46 +2508,49 @@ body {
   var Shop = (function () {
     var data = null, cart = {}, loaded = false;
     function pts() { return me ? me.points : 0; }
+    function saleOf(p) { return (data && data.sale && data.sale[p.id]) || p.sale || 'Y'; }
     function buyable(p) {
-      return p.sale !== '숨김' && p.sale !== 'N' && (data.stock[p.id] == null || data.stock[p.id] > 0);
+      var sl = saleOf(p);
+      return sl !== '숨김' && sl !== 'N' && (data.stock[p.id] == null || data.stock[p.id] > 0);
     }
     function top3() {
       return Object.keys(data.sales).filter(function (id) { return data.sales[id] > 0; })
         .sort(function (a, b) { return data.sales[b] - data.sales[a]; }).slice(0, 3);
     }
+    var GROUPS = { snack: ['snack'], goods: ['stationery', 'goods'], coupon: ['ticket', 'coupon'] }, group = 'snack';
     function renderMain() {
-      var hot = top3(), html = '<div class="mk-notes">' +
-        '<div class="mk-note"><h5>Notice</h5>' + esc(data.notice) + '</div>' +
-        '<div class="mk-note promise"><h5>Promise</h5><ol>' +
-        '<li>구매할 물품 미리 정해오기</li><li>모든 물품은 종류별로 하나씩만 구매할 수 있어요.</li><li>주문하고 주문번호를 선생님께 보여주기</li>' +
-        '<li>룰렛 상품은 당첨 화면을 선생님께 보여주고 받기</li><li>면제권은 다른 사람에게 양도 불가능 (간식은 가능)</li></ol></div></div>';
-      S.CATEGORIES.forEach(function (c) {
-        var list = S.PRODUCTS.filter(function (p) { return p.cat === c.key && p.sale !== '숨김'; });
+      var hot = top3(), html = '';
+      S.CATEGORIES.filter(function (c) { return GROUPS[group].indexOf(c.key) >= 0; }).forEach(function (c) {
+        var list = S.PRODUCTS.filter(function (p) { return p.cat === c.key && saleOf(p) !== '숨김'; });
         if (!list.length) return;
-        html += '<div class="mk-cat"><span class="ch">' + (window.Games ? Games.svg(c.char) : '') + '</span><span class="nm">' + c.name + '</span><span class="mk-bubble">' + esc(c.bubble) + '</span></div><div class="mk-grid">';
+        html += '<div class="mk-cat2"><span class="nm">' + c.name + '</span><span class="tip">' + esc(c.bubble) + '</span></div><div class="mk-grid2">';
         list.forEach(function (p) {
           var st = data.stock[p.id], sold = !buyable(p), bought = (data.bought[p.id] || 0) >= S.productLimit(p), q = cart[p.id] || 0;
-          html += '<div class="mk-card' + (sold ? ' soldout' : '') + (bought ? ' done-buy' : '') + (q ? ' in' : '') + '" data-pid="' + p.id + '">' +
+          var left = S.productLimit(p) - (data.bought[p.id] || 0) - q;
+          var btn = bought ? '<div class="mk-bought2">구매 완료!</div>' : sold ? '<div class="mk-bought2 out">매진</div>' :
+            q && S.productLimit(p) === 1 ? '<button class="mk-add in" data-dec="' + p.id + '">담았어! ✓</button>' :
+            q ? '<div class="mk-qty"><button data-dec="' + p.id + '" aria-label="빼기">−</button><b>' + q + '</b><button data-inc="' + p.id + '"' + (left > 0 ? '' : ' disabled') + ' aria-label="더 담기">+</button></div>' :
+            '<button class="mk-add" data-inc="' + p.id + '">담기</button>';
+          html += '<div class="mk-card2' + (sold ? ' soldout' : '') + (bought ? ' done-buy' : '') + (q ? ' in' : '') + '" data-pid="' + p.id + '">' +
             (hot.indexOf(p.id) >= 0 && !sold ? '<span class="mk-hot">인기!</span>' : '') +
             (p.options ? '<button class="mk-peek-btn" data-peek="' + p.id + '" aria-label="무엇이 들어있을까">' + IC('magnifier') + '</button>' : '') +
             '<div class="mk-ic">' + IC(p.icon, p) + '</div>' +
             '<div class="mk-name">' + esc(p.name) + '</div>' +
-            '<div class="mk-price">' + p.price.toLocaleString() + '원</div>' +
-            '<div class="mk-meta"><span>1인 ' + S.productLimit(p) + '개</span>' + (st != null && !sold ? '<span>' + (st <= 3 ? '매진 임박! ' : '') + '남은 ' + st + '개</span>' : '') + '</div>' + (p.desc ? '<div class="mk-desc">' + esc(p.desc) + '</div>' : '') +
-            '<div class="mk-qty"><button data-dec="' + p.id + '"' + (q ? '' : ' disabled') + ' aria-label="빼기">−</button><b>' + q + '</b><button data-inc="' + p.id + '"' + (sold || q >= S.productLimit(p) - (data.bought[p.id] || 0) ? ' disabled' : '') + ' aria-label="담기">+</button></div>' +
-            '<div class="mk-bought">구매 완료!</div></div>';
+            '<div class="mk-price"><i></i>' + p.price.toLocaleString() + '</div>' +
+            '<div class="mk-meta">' + (st != null && !sold ? (st <= 3 ? '<span class="hurry">매진 임박! ' + st + '개</span>' : '<span>남은 ' + st + '개</span>') : '') + (p.desc ? '<span>' + esc(p.desc) + '</span>' : '') + '</div>' +
+            btn + '</div>';
         });
         html += '</div>';
       });
       var main = document.getElementById('mkMain'), y = main.scrollTop;
-      main.innerHTML = html; main.scrollTop = y;
+      main.innerHTML = html || '<div class="mk-empty">지금은 파는 물건이 없어!</div>'; main.scrollTop = y;
     }
     function renderCart() {
       var ids = Object.keys(cart), total = 0;
       document.getElementById('mkCartList').innerHTML = ids.length ? ids.map(function (id) {
         var p = S.product(id); total += p.price * cart[id];
         return '<div class="mk-line">' + IC(p.icon, p) + '<span class="n">' + esc(p.name) + (cart[id] > 1 ? ' ×' + cart[id] : '') + '<br><b style="font-weight:normal;color:var(--red)">' + (p.price * cart[id]).toLocaleString() + '원</b></span><button class="x" data-dec="' + id + '" aria-label="빼기">×</button></div>';
-      }).join('') : '<div class="mk-empty">상품의 + 버튼을 눌러<br>장바구니에 담아 봐!</div>';
+      }).join('') : '<div class="mk-empty">선물의 <b>담기</b> 버튼을 눌러<br>장바구니에 넣어 봐!</div>';
       document.getElementById('mkTotal').textContent = total.toLocaleString() + '원';
       var after = pts() - total;
       var af = document.getElementById('mkAfter');
@@ -2002,16 +2611,36 @@ body {
     document.getElementById('mkOrder').onclick = order;
     document.getElementById('mkDoneClose').onclick = function () { document.getElementById('mkDone').classList.remove('on'); };
     document.getElementById('mkPeekClose').onclick = function () { document.getElementById('mkPeek').classList.remove('on'); };
-    ['mkDone', 'mkPeek', 'rlRes'].forEach(function (id) {
+    ['mkDone', 'mkPeek', 'rlRes', 'mkPromise'].forEach(function (id) {
       var bg = document.getElementById(id); bg.addEventListener('click', function (e) { if (e.target === bg) bg.classList.remove('on'); });
     });
     function tab(k) {
-      document.querySelectorAll('.mk-tab').forEach(function (b) { b.classList.toggle('on', b.dataset.mtab === k); });
-      document.getElementById('mkShop').hidden = k !== 'shop';
-      document.getElementById('mkRoul').hidden = k !== 'roul';
-      if (k === 'roul') Roul.load(); else load();
+      if (k === 'shop') k = group;
+      document.querySelectorAll('.mk-tab2').forEach(function (b) { b.classList.toggle('on', b.dataset.mtab === k); });
+      var roul = k === 'roul';
+      document.getElementById('mkMain').hidden = roul;
+      document.getElementById('mkRoul').hidden = !roul;
+      document.getElementById('mkCartBox').hidden = roul;
+      document.getElementById('rlSide').hidden = !roul;
+      document.getElementById('mkSign').hidden = !roul;
+      document.getElementById('mkHello').textContent = me ? me.name + '님' : '';
+      if (roul) { Roul.load(); return; }
+      group = k;
+      if (data) { renderMain(); document.getElementById('mkMain').scrollTop = 0; }
+      load();
     }
-    return { load: load, tab: tab, refreshPoints: function () { if (loaded) renderCart(); } };
+    var promised = false;
+    function promise() {
+      document.getElementById('mkNotice').textContent = (data && data.notice) || '';
+      document.getElementById('mkPromise').classList.add('on');
+    }
+    document.getElementById('mkPromiseBtn').onclick = promise;
+    document.getElementById('mkPromiseOk').onclick = function () { document.getElementById('mkPromise').classList.remove('on'); };
+    function enter() {
+      tab('shop');
+      if (!promised) { promised = true; try { if (sessionStorage.getItem('cv-promise')) return; sessionStorage.setItem('cv-promise', '1'); } catch (e) {} setTimeout(promise, 500); }
+    }
+    return { load: load, tab: tab, enter: enter, refreshPoints: function () { if (loaded) renderCart(); } };
   })();
 
   var Roul = (function () {
@@ -2110,6 +2739,626 @@ body {
     return { load: load };
   })();
 
+  // ---------- 방탈출: 산타 마을 탈출 ----------
+  var O_ = '#4A2C1A';
+  var KEY_SVG = '<svg viewBox="0 0 40 40"><circle cx="13" cy="20" r="8.5" fill="#FFD43B" stroke="' + O_ + '" stroke-width="2.6"/><circle cx="13" cy="20" r="3.2" fill="#FFF3BF" stroke="' + O_ + '" stroke-width="2"/>' +
+    '<path d="M21 17.5 H36.5 V22.5 H33.5 V28 H29 V22.5 H21 Z" fill="#FFD43B" stroke="' + O_ + '" stroke-width="2.4" stroke-linejoin="round"/></svg>';
+  var LOCK_SVG = '<svg viewBox="0 0 24 24"><path d="M8 11V7.5a4 4 0 0 1 8 0V11" fill="none" stroke="' + O_ + '" stroke-width="2.6"/><rect x="4.5" y="10.5" width="15" height="11" rx="2.5" fill="#9AA5B1" stroke="' + O_ + '" stroke-width="2.2"/><circle cx="12" cy="16" r="1.8" fill="' + O_ + '"/></svg>';
+  function escFmt(sec) { sec = Math.max(0, Math.floor(sec)); return Math.floor(sec / 60) + ':' + ('0' + (sec % 60)).slice(-2); }
+  function escFmtLong(sec) { var m = Math.floor(sec / 60), s = sec % 60; return m && !s ? m + '분' : (m ? m + '분 ' : '') + s + '초'; }
+
+  var Esc = (function () {
+    var E = S.ESCAPE, st = null, team = null, timerId = null, gameInst = null, curRoom = 0, selTeam = null, P = null;
+    var SOLO = E.mode === 'solo';
+    var CHARS = ['posu', 'wabi', 'dibi', 'kkomi', 'sora', 'bora'];
+    var stage = document.getElementById('stage');
+    // 지도 위 방 번호 위치 (간판 왼쪽, %)
+    var POS = { quizhouse: [62.8, 34], post: [19.4, 72.4], gameland: [20.6, 33.6], tree: [41.8, 49.6], guestbook: [64.8, 72.4] };
+    var KEY = KEY_SVG, LOCK = LOCK_SVG, O = O_;
+    var SANTA = '<svg viewBox="0 0 100 100">' +
+      '<path d="M18 42 Q34 4 70 10 Q88 14 90 32 L82 38 Z" fill="#E43B45" stroke="' + O + '" stroke-width="4" stroke-linejoin="round"/>' +
+      '<circle cx="50" cy="56" r="22" fill="#FFD8B8" stroke="' + O + '" stroke-width="4"/>' +
+      '<path d="M26 58 Q22 94 50 95 Q78 94 74 58 Q66 72 50 72 Q34 72 26 58 Z" fill="#fff" stroke="' + O + '" stroke-width="4" stroke-linejoin="round"/>' +
+      '<path d="M37 67 Q44 60 50 65 Q56 60 63 67 Q56 71 50 68 Q44 71 37 67 Z" fill="#fff" stroke="' + O + '" stroke-width="3" stroke-linejoin="round"/>' +
+      '<path d="M37 53 q4 -4.5 8 0" fill="none" stroke="' + O + '" stroke-width="3.2" stroke-linecap="round"/><circle cx="60" cy="53" r="3.2" fill="' + O + '"/>' +
+      '<ellipse cx="33" cy="60" rx="4" ry="2.6" fill="#FF9DAE" opacity=".8"/><ellipse cx="67" cy="60" rx="4" ry="2.6" fill="#FF9DAE" opacity=".8"/>' +
+      '<circle cx="50" cy="60" r="4" fill="#FF8FAB" stroke="' + O + '" stroke-width="2.2"/>' +
+      '<rect x="20" y="35" width="60" height="12" rx="6" fill="#fff" stroke="' + O + '" stroke-width="4"/>' +
+      '<circle cx="89" cy="31" r="7.5" fill="#fff" stroke="' + O + '" stroke-width="4"/></svg>';
+    document.getElementById('escSanta').innerHTML = SANTA;
+    document.getElementById('escBigKey').innerHTML = KEY;
+
+    function active() { return document.body.classList.contains('escape'); }
+    function teamOf(id) { return E.teams.filter(function (t) { return t.id === id; })[0]; }
+    function current() { return S.escCurrent(st); }
+    function keysHtml() { return E.rooms.map(function (r) { return '<i class="' + (st.keys.indexOf(r.id) >= 0 ? 'on' : '') + '">' + KEY + '</i>'; }).join(''); }
+    function save() { return api('escSave', { team: st.team, state: st }); }
+    function anyModal() { return !!document.querySelector('.modal-bg.on'); }
+    function inRoom() { return document.getElementById('s-room').classList.contains('on'); }
+
+    function tick() {
+      if (!st) return;
+      var rec = S.escRecord(st), left = E.minutes * 60 - rec.elapsed, over = !!st.startedAt && left < 0 && !st.finishedAt;
+      var t = st.finishedAt ? escFmt(rec.total) : over ? '+' + escFmt(-left) : escFmt(left);
+      document.querySelectorAll('.esc-time').forEach(function (el) { el.textContent = t; el.classList.toggle('over', over); });
+      document.querySelectorAll('.esc-tlabel').forEach(function (el) { el.textContent = st.finishedAt ? '탈출 기록' : over ? '자정이 지났어! 서둘러!' : '자정까지'; });
+      if (inRoom()) roomTick();
+    }
+
+    // ----- 팀 입장 -----
+    function openJoin() {
+      selTeam = null;
+      document.getElementById('escTeams').innerHTML = E.teams.map(function (t) {
+        return '<button data-team="' + t.id + '">' + Games.svg(t.char) + esc(t.name) + '</button>';
+      }).join('');
+      document.getElementById('escMembers').innerHTML = [1, 2, 3, 4, 5].map(function (n) {
+        return '<input maxlength="6" placeholder="친구 ' + n + '" aria-label="팀원 ' + n + ' 이름" autocomplete="off">';
+      }).join('');
+      document.getElementById('escCode').value = '';
+      document.getElementById('escJoinErr').textContent = '';
+      document.getElementById('escJoin').classList.add('on');
+    }
+    var entry = document.getElementById('escEntry');
+    if (SOLO) entry.textContent = '산타 마을 탈출 시작!';
+    entry.onclick = function () {
+      Music.start();
+      if (!SOLO) { openJoin(); return; }
+      var name = inName.value.trim(), code = inCode.value.trim();
+      if (!name || !code) { setMsg('위에 이름이랑 초대코드를 먼저 써 줘!', true); return; }
+      entry.disabled = true; setMsg('산타 마을로 가는 중...');
+      api('escJoin', { solo: true, name: name, code: code }).then(function (r) {
+        entry.disabled = false;
+        if (!r.ok) { setMsg(r.msg || '다시 시도해 줘!', true); return; }
+        setMsg(''); begin(r.state, Object.assign(r.student, { code: code }));
+      }).catch(function () { entry.disabled = false; setMsg('연결이 느려요. 잠시 후 다시 눌러 줘!', true); });
+    };
+    document.getElementById('escTeams').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-team]'); if (!b) return;
+      selTeam = b.dataset.team;
+      this.querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x === b); });
+      document.getElementById('escCode').focus();
+    });
+    document.getElementById('escJoinCancel').onclick = function () { document.getElementById('escJoin').classList.remove('on'); };
+    document.getElementById('escReset').onclick = function () {
+      E.teams.forEach(function (t) { try { localStorage.removeItem('cv-esc-' + t.id); } catch (e) {} });
+      toast('이 기기의 탈출 기록을 지웠어!');
+    };
+    document.getElementById('escJoinOk').onclick = function () {
+      var err = document.getElementById('escJoinErr');
+      if (!selTeam) { err.textContent = '팀을 먼저 골라 줘!'; return; }
+      var members = Array.prototype.map.call(document.querySelectorAll('#escMembers input'), function (i) { return i.value.trim(); }).filter(Boolean);
+      var btn = this; btn.disabled = true;
+      api('escJoin', { team: selTeam, code: document.getElementById('escCode').value.trim(), members: members }).then(function (r) {
+        btn.disabled = false;
+        if (!r.ok) { err.textContent = r.msg || '다시 시도해 줘!'; return; }
+        document.getElementById('escJoin').classList.remove('on');
+        begin(r.state);
+      }).catch(function () { btn.disabled = false; err.textContent = '연결이 느려요. 다시 눌러 줘!'; });
+    };
+
+    function begin(state, student) {
+      st = state;
+      ['hints', 'free', 'skips', 'offered', 'prog', 'roomStart'].forEach(function (k) { st[k] = st[k] || {}; });
+      st.relay = st.relay || []; st.keys = st.keys || [];
+      if (SOLO) {
+        me = student;
+        team = { id: st.team, name: student.name, char: st.char || 'posu' };
+      } else {
+        team = teamOf(st.team);
+        me = { name: team.name, grade: 0, teacher: '', points: 0, team: team.id };
+      }
+      document.body.classList.add('escape');
+      try { sessionStorage.setItem('cv-esc', JSON.stringify({ team: st.team, me: SOLO ? me : null })); sessionStorage.removeItem('cv-me'); } catch (e) {}
+      if (!timerId) timerId = setInterval(tick, 1000);
+      if (!st.startedAt) story(); else go('map');
+      tick();
+    }
+    function resume(saved) {
+      var o; try { o = JSON.parse(saved); } catch (e) { o = { team: saved }; }
+      api('escState', Object.assign({ team: o.team }, o.me || {})).then(function (r) {
+        if (r.ok) begin(r.state, r.student ? Object.assign(r.student, { code: o.me && o.me.code }) : o.me);
+        else { try { sessionStorage.removeItem('cv-esc'); } catch (e) {} }
+      });
+    }
+    // 개인전: 탈출이 끝나면 평소 마을(마켓)로
+    function toVillage() {
+      stopGame(); clearInterval(timerId); timerId = null;
+      var m = me; st = null; team = null;
+      document.body.classList.remove('escape');
+      try { sessionStorage.removeItem('cv-esc'); } catch (e) {}
+      api('login', { name: m.name, code: m.code, grade: m.grade, teacher: m.teacher }).then(function (r) {
+        onLogin(r.ok && r.student ? Object.assign(r.student, { code: m.code }) : m);
+        toast('마을에 온 걸 환영해!<br><span style="font-size:1.5cqw">받은 포인트로 마켓에서 선물을 골라 봐!</span>');
+      });
+    }
+    function leave() {
+      stopGame();
+      document.body.classList.remove('escape');
+      st = null; team = null; me = null; clearInterval(timerId); timerId = null;
+      try { sessionStorage.removeItem('cv-esc'); } catch (e) {}
+      go('invite');
+    }
+
+    // ----- 오프닝 -----
+    function story() {
+      document.getElementById('escTeamLine').textContent = SOLO ? team.name + ' 선생님, 혼자서도 할 수 있지?' : team.name + ' · ' + st.members.join(', ');
+      document.getElementById('escRules').innerHTML = '열쇠 ' + E.rooms.length + '개 · 제한 시간 ' + E.minutes + '분 · 방마다 ' + E.roomMinutes + '분 (' + E.autoHintMinutes + '분 지나면 산타가 힌트를 보내 줘)' +
+        (SOLO ? '<br>탈출하면 포인트를 받아서 마켓에서 쓸 수 있어!' : '<br>폰은 한 사람만! 방마다 돌아가면서 맡아 줘.');
+      go('escopen');
+    }
+    document.getElementById('escStart').onclick = function () {
+      if (!st.startedAt) { st.startedAt = Date.now(); save(); }
+      Games.sfx('win'); go('map'); tick();
+    };
+
+    // ----- 지도 -----
+    function renderMap() {
+      if (!st) return;
+      var cur = current(), n = E.rooms.length, html = '';
+      html += '<div class="esc-hud"><div class="esc-hud-team">' + Games.svg(team.char) + '<b>' + esc(team.name) + '</b><button class="esc-out" data-escout="1">나가기</button></div>' +
+        '<div class="esc-keys">' + keysHtml() + '</div>' +
+        '<div class="esc-hud-row"><span class="esc-tlabel">자정까지</span><b class="esc-time"></b></div>' +
+        '<div class="esc-next">' + (st.finishedAt ? (SOLO ? '<b>탈출 성공!</b> <button class="esc-town" data-esctown="1">마을로 놀러 가기</button>' : '<b>탈출 성공!</b> 문을 누르면 엔딩을 다시 볼 수 있어.') :
+          cur < n ? '다음 목표: <b>' + (cur + 1) + '번 방 · ' + esc(E.rooms[cur].title) + '</b>' : '열쇠를 다 모았어! <b>중3으로 향하는 문</b>으로!') + '</div></div>';
+      E.rooms.forEach(function (r, i) {
+        var p = POS[r.building] || [50, 50];
+        if (i < cur) html += '<div class="esc-badge b-done" style="left:' + p[0] + '%;top:' + p[1] + '%">' + KEY + '</div>';
+        else if (i === cur) html += '<div class="esc-badge b-now" style="left:' + p[0] + '%;top:' + p[1] + '%">' + (i + 1) + '<em>GO!</em></div>';
+        else html += '<div class="esc-badge b-lock" style="left:' + p[0] + '%;top:' + p[1] + '%">' + (i + 1) + '<span class="lk">' + LOCK + '</span></div>';
+      });
+      html += '<div class="esc-doortag' + (cur >= n ? ' ready' : '') + '" style="left:50.5%;top:79%">' + (cur >= n ? KEY + '여기로! 문을 열자' : LOCK + '열쇠 ' + st.keys.length + ' / ' + n) + '</div>';
+      html += '<div class="esc-closed" style="left:17.6%;top:60%">탈출 후 오픈</div>';
+      document.getElementById('escLayer').innerHTML = html;
+      tick();
+    }
+    function route(e) {
+      if (e.target.closest('[data-escout]')) { leave(); return true; }
+      if (e.target.closest('[data-esctown]')) { toVillage(); return true; }
+      var dd = e.target.closest('#s-door [data-door]');
+      if (dd) { if (st.finishedAt) return false; finale(); return true; }
+      var g = e.target.closest('#s-map [data-go], #s-map [data-soon]');
+      if (!g) return false;
+      var b = g.dataset.go, cur = current(), i = -1;
+      E.rooms.forEach(function (r, k) { if (r.building === b) i = k; });
+      if (i >= 0) {
+        if (i < cur) toast('여기 열쇠는 이미 찾았어!');
+        else if (i > cur) toast('아직 잠겨 있어!<br><span style="font-size:1.5cqw">' + (cur + 1) + '번 방 ' + esc(E.rooms[cur].title) + '부터 풀어야 해.</span>');
+        else enter(i);
+      } else if (b === 'door') {
+        if (cur < E.rooms.length) toast('문이 꽁꽁 잠겨 있어!<br><span style="font-size:1.5cqw">열쇠가 ' + (E.rooms.length - cur) + '개 더 필요해.</span>');
+        else finale();
+      } else toast('탈출하고 나서 열려!');
+      return true;
+    }
+
+    // ----- 방 -----
+    function enter(i) {
+      var r = E.rooms[i]; curRoom = i; P = S.escRoomFor(st.team, r);
+      if (!st.roomStart[r.id]) { st.roomStart[r.id] = Date.now(); save(); }
+      document.getElementById('roomBg').src = 'images/' + r.building + '.webp?v=' + V;
+      document.getElementById('roomNo').textContent = (i + 1) + '번 방';
+      document.getElementById('roomTitle').textContent = r.title;
+      document.getElementById('roomSub').textContent = r.sub;
+      document.getElementById('roomKeys').innerHTML = keysHtml();
+      go('room');
+      var B = document.getElementById('roomBody'); B.innerHTML = '';
+      ROOM[r.type](B, r);
+      tick();
+    }
+    function stopGame() { if (gameInst) { try { gameInst.stop(); } catch (e) {} gameInst = null; } }
+    document.getElementById('roomBack').onclick = function () { stopGame(); go('map'); };
+
+    function hintKey(r) { return r.type === 'letters' ? r.id + '#' + (st.prog[r.id] || 0) : r.id; }
+    function hintText(r) { return r.type === 'letters' ? P.letters[Math.min(st.prog[r.id] || 0, P.letters.length - 1)].hint : r.hint; }
+
+    // 방 시계: 자동 힌트, 제한 시간
+    function roomTick() {
+      var r = E.rooms[curRoom], t0 = st.roomStart[r.id], clock = document.getElementById('roomClock');
+      if (!t0 || st.keys.indexOf(r.id) >= 0) { clock.textContent = ''; return; }
+      var sec = Math.floor((Date.now() - t0) / 1000), lim = E.roomMinutes * 60, ah = E.autoHintMinutes * 60;
+      clock.textContent = '이 방 ' + escFmt(sec) + ' / ' + escFmt(lim);
+      clock.className = 'room-clock' + (sec >= lim ? ' over' : sec >= ah ? ' warn' : '');
+      if (anyModal()) return;
+      if (sec >= ah && !st.offered[r.id + ':hint']) {
+        st.offered[r.id + ':hint'] = true;
+        var hk = hintKey(r);
+        if (!st.hints[hk]) { st.hints[hk] = true; st.free[hk] = true; }
+        save(); hint(true); return;
+      }
+      if (sec >= lim && !st.offered[r.id + ':skip']) { st.offered[r.id + ':skip'] = true; save(); offerSkip(r); }
+    }
+    function hintModal(title, text, buttons, onClick) {
+      document.getElementById('escHintTitle').textContent = title;
+      document.getElementById('escHintText').textContent = text;
+      var btns = document.getElementById('escHintBtns');
+      btns.innerHTML = buttons;
+      btns.onclick = onClick;
+      document.getElementById('escHint').classList.add('on');
+    }
+    function closeHint() { document.getElementById('escHint').classList.remove('on'); }
+    function hint(auto) {
+      var r = E.rooms[curRoom], hk = hintKey(r);
+      function show(t) { hintModal(t, hintText(r), '<button class="big-btn" data-hclose="1">알겠어!</button>', function (e) { if (e.target.closest('[data-hclose]')) closeHint(); }); }
+      if (auto) { Games.sfx('coin'); show('산타가 힌트를 보내 줬어! (공짜)'); return; }
+      if (st.hints[hk]) { show('산타의 힌트'); return; }
+      hintModal('산타의 힌트', '힌트를 보면 탈출 기록에 +' + escFmtLong(E.hintPenalty) + '이 더해져. 볼까?',
+        '<button class="big-btn light" data-hclose="1">그만둘래</button><button class="big-btn" data-hshow="1">힌트 보기</button>',
+        function (e) {
+          if (e.target.closest('[data-hclose]')) closeHint();
+          if (e.target.closest('[data-hshow]')) { st.hints[hk] = true; save(); show('산타의 힌트'); }
+        });
+    }
+    document.getElementById('roomHint').onclick = function () { hint(false); };
+    function offerSkip(r) {
+      Games.sfx('bad');
+      hintModal('제한 시간 끝!', '이 방에서 ' + E.roomMinutes + '분이 지났어. 산타가 열쇠를 그냥 줄 수도 있대! 받으면 탈출 기록에 +' + escFmtLong(E.skipPenalty) + '이 더해져.',
+        '<button class="big-btn light" data-hclose="1">조금 더 해볼래</button><button class="big-btn" data-skip="1">열쇠 받고 넘어가기</button>',
+        function (e) {
+          if (e.target.closest('[data-hclose]')) closeHint();
+          if (e.target.closest('[data-skip]')) { closeHint(); st.skips[r.id] = true; solved(r, true); }
+        });
+    }
+    document.getElementById('roomClock').addEventListener('click', function () {
+      var r = E.rooms[curRoom], t0 = st.roomStart[r.id];
+      if (t0 && Date.now() - t0 >= E.roomMinutes * 60000 && st.keys.indexOf(r.id) < 0) offerSkip(r);
+    });
+
+    function solved(r, skipped) {
+      stopGame();
+      if (st.keys.indexOf(r.id) < 0) st.keys.push(r.id);
+      save();
+      document.getElementById('roomKeys').innerHTML = keysHtml();
+      Games.sfx('win'); if (!skipped) Games.confetti(stage);
+      var left = E.rooms.length - st.keys.length;
+      document.getElementById('escKeyText').innerHTML = skipped ? '산타가 봐줬어! <b>' + esc(r.title) + '</b> 열쇠를 받았어. (기록 +' + escFmtLong(E.skipPenalty) + ')' :
+        '<b>' + esc(r.title) + '</b>에서 산타의 열쇠를 찾았어!';
+      document.getElementById('escKeyRow').innerHTML = keysHtml();
+      document.getElementById('escKeyLeft').textContent = left ? '열쇠 ' + left + '개 남았어! 다음 방으로 가자.' : '열쇠를 모두 모았어! 중3으로 향하는 문으로 가자!';
+      setTimeout(function () { document.getElementById('escKey').classList.add('on'); }, 400);
+    }
+    document.getElementById('escKeyOk').onclick = function () { document.getElementById('escKey').classList.remove('on'); go('map'); };
+
+    function tryLock(val, answer, ok) {
+      var lock = document.getElementById('rmLock'), msg = document.getElementById('rmMsg');
+      if (String(val).toUpperCase() === String(answer).toUpperCase()) {
+        lock.classList.add('open'); msg.textContent = '철컥! 열렸다!'; Games.sfx('match');
+        document.getElementById('rmTry').disabled = true;
+        setTimeout(ok, 800);
+      } else {
+        lock.classList.remove('shake'); void lock.offsetWidth; lock.classList.add('shake');
+        msg.textContent = '삐빅! 틀렸어. 다시 생각해 봐!'; Games.sfx('bad');
+      }
+    }
+    function lockHtml(inner) {
+      return '<div class="lock" id="rmLock"><div class="lock-shackle"></div><div class="lock-body">' + inner + '</div></div>' +
+        '<button class="big-btn rm-try" id="rmTry">열어 보기</button><div class="rm-msg" id="rmMsg"></div>';
+    }
+    function treeSvg(n, lit) {
+      var Pp = [[48, 50], [72, 60], [40, 90], [80, 97], [60, 106]], b = '';
+      for (var i = 0; i < n; i++) {
+        var on = i < lit, c = ['#FF6B6B', '#FFD43B', '#74C0FC', '#FF8FAB', '#8CE99A'][i];
+        b += '<circle cx="' + Pp[i][0] + '" cy="' + Pp[i][1] + '" r="7" fill="' + (on ? c : '#5C5A4E') + '" stroke="' + O + '" stroke-width="2.2"' + (on ? ' style="filter:drop-shadow(0 0 4px ' + c + ')"' : '') + '/>';
+      }
+      var done = lit >= n;
+      return '<svg viewBox="0 0 120 150"><path d="M60 14 L100 72 H84 L110 118 H10 L36 72 H20 Z" fill="#2E9E57" stroke="' + O + '" stroke-width="3" stroke-linejoin="round"/>' +
+        '<rect x="52" y="118" width="16" height="18" fill="#8B5A2B" stroke="' + O + '" stroke-width="3"/>' + b +
+        '<path d="M60 0 l4.5 9 10 1.4 -7.2 7 1.7 10 -9 -4.7 -9 4.7 1.7 -10 -7.2 -7 10 -1.4 Z" fill="' + (done ? '#FFD43B' : '#8A8577') + '" stroke="' + O + '" stroke-width="2.2" stroke-linejoin="round"' + (done ? ' style="filter:drop-shadow(0 0 6px #FFD43B)"' : '') + '/></svg>';
+    }
+    function fill(s, r) { return String(s).replace(/\{(\w+)\}/g, function (m, k) { return r[k] != null ? r[k] : m; }); }
+
+    var ROOM = {
+      digits: function (B, r) {
+        var vals = [], n = P.answer.length;
+        for (var k = 0; k < n; k++) vals.push(0);
+        B.innerHTML = '<div class="rm-split"><div class="rm-paper"><p class="rm-intro">' + esc(r.intro) + '</p><ol class="rm-qs">' +
+          P.qs.map(function (q) {
+            return '<li>' + esc(q.q) + '<div class="rm-opts">' + q.a.map(function (a, j) { return '<span><i>' + (j + 1) + '</i>' + esc(a) + '</span>'; }).join('') + '</div></li>';
+          }).join('') + '</ol></div><div class="rm-lockside">' +
+          lockHtml('<div class="dials">' + vals.map(function (v, j) {
+            return '<div class="dial"><button data-d="' + j + '" data-s="1" aria-label="올리기">▲</button><b id="dial' + j + '">0</b><button data-d="' + j + '" data-s="-1" aria-label="내리기">▼</button></div>';
+          }).join('') + '</div>') + '</div></div>';
+        document.getElementById('rmMsg').textContent = '정답 번호를 문제 순서대로 맞추고 열어 봐!';
+        B.querySelectorAll('[data-d]').forEach(function (b) {
+          b.onclick = function () { var j = +b.dataset.d; vals[j] = (vals[j] + Number(b.dataset.s) + 10) % 10; document.getElementById('dial' + j).textContent = vals[j]; Games.sfx('flip'); };
+        });
+        document.getElementById('rmTry').onclick = function () { tryLock(vals.join(''), P.answer, function () { solved(r); }); };
+      },
+      letters: function (B, r) {
+        var idx = st.prog[r.id] || 0, total = P.letters.length;
+        if (idx >= total) { solved(r); return; }
+        var L = P.letters[idx], n = L.answer.length, boxes = '';
+        for (var k = 0; k < n; k++) boxes += '<input maxlength="2" data-l="' + k + '" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="' + (k + 1) + '번째 글자">';
+        var envs = P.letters.map(function (_, j) { return '<i class="' + (j < idx ? 'ok' : j === idx ? 'now' : '') + '">' + (j < idx ? '✓' : j + 1) + '</i>'; }).join('');
+        var extra = '';
+        if (L.code) extra += '<div class="rm-code' + (L.kind === 'reverse' ? ' mirror' : '') + '">' + esc(L.code) + '</div>';
+        if (L.clues) extra += '<ol class="rm-clues">' + L.clues.map(function (c) {
+          return '<li><b>' + esc(c.k) + '</b><span class="blanks"><span class="f">_</span> ' + c.w.slice(1).split('').map(function () { return '_'; }).join(' ') + '</span><em>(' + c.w.length + '글자)</em></li>';
+        }).join('') + '</ol>';
+        if (L.kind === 'number') {
+          var t = '';
+          for (var c = 0; c < 26; c++) t += '<span><b>' + String.fromCharCode(65 + c) + '</b>' + (c + 1) + '</span>';
+          extra += '<div class="rm-abc">' + t + '</div>';
+        }
+        if (L.clue) extra += '<div class="rm-clue1">' + esc(L.clue) + '</div>';
+        B.innerHTML = '<div class="rm-split"><div class="rm-paper letter-paper"><div class="rm-ltitle"><span class="rm-envs">' + envs + '</span>편지 ' + (idx + 1) + ' / ' + total + ' · ' + esc(L.title) + '</div>' +
+          '<div class="rm-eng">' + esc(L.letter).replace(/\n/g, '<br>') + '</div>' + extra + '</div>' +
+          '<div class="rm-lockside"><div class="rm-intro2">' + esc(r.intro) + '</div>' + lockHtml('<div class="letters">' + boxes + '</div>') + '</div></div>';
+        document.getElementById('rmMsg').textContent = '찾은 영어 단어를 넣고 열어 봐!';
+        var ins = B.querySelectorAll('[data-l]'), tryBtn = document.getElementById('rmTry');
+        ins.forEach(function (inp, j) {
+          inp.addEventListener('input', function () {
+            inp.value = inp.value.replace(/[^a-z]/gi, '').slice(-1).toUpperCase();
+            if (inp.value && ins[j + 1]) ins[j + 1].focus();
+          });
+          inp.addEventListener('keydown', function (e) {
+            if (e.key === 'Backspace' && !inp.value && ins[j - 1]) ins[j - 1].focus();
+            if (e.key === 'Enter') tryBtn.click();
+          });
+        });
+        tryBtn.onclick = function () {
+          tryLock(Array.prototype.map.call(ins, function (x) { return x.value; }).join(''), L.answer, function () {
+            st.prog[r.id] = idx + 1; save();
+            if (idx + 1 >= total) solved(r);
+            else { toast('편지 ' + (idx + 1) + ' 해독 성공!<br><span style="font-size:1.5cqw">다음 편지가 도착했어!</span>'); Games.sfx('coin'); ROOM.letters(B, r); }
+          });
+        };
+      },
+      quiz: function (B, r) {
+        var qi = 0;
+        function draw() {
+          var q = P.qs[qi];
+          B.innerHTML = '<div class="rm-quiz"><div class="rm-intro2">' + esc(r.intro) + '</div><div class="rm-dots">' +
+            P.qs.map(function (_, k) { return '<i class="' + (k < qi ? 'ok' : k === qi ? 'now' : '') + '"></i>'; }).join('') + '</div>' +
+            '<div class="rm-qcard"><div class="rm-qno">Q' + (qi + 1) + '</div><h3>' + esc(q.q) + '</h3><div class="rm-choices">' +
+            q.a.map(function (a, k) { return '<button data-c="' + k + '"><i>' + (k + 1) + '</i>' + esc(a) + '</button>'; }).join('') +
+            '</div><div class="rm-msg" id="rmMsg">다 같이 상의해서 골라 봐!</div></div></div>';
+          B.querySelectorAll('[data-c]').forEach(function (b) {
+            b.onclick = function () {
+              if (+b.dataset.c === q.c) {
+                b.classList.add('ok'); Games.sfx('match');
+                B.querySelectorAll('[data-c]').forEach(function (x) { x.disabled = true; });
+                document.getElementById('rmMsg').textContent = '정답!';
+                setTimeout(function () { qi++; if (qi >= P.qs.length) solved(r); else draw(); }, 700);
+              } else {
+                b.classList.add('no'); b.disabled = true; Games.sfx('bad');
+                document.getElementById('rmMsg').textContent = '땡! 다시 골라 봐.';
+              }
+            };
+          });
+        }
+        draw();
+      },
+      game: function (B, r) {
+        var mem = st.members, n = mem.length, turn = SOLO ? 1e9 : (r.turn || 2), lives = r.lives || 3, base = 0, drops = 0, livesLeft = lives;
+        B.innerHTML = '<div class="rm-game"><div class="rm-game-bar"><span>목표 <b>' + r.goal + '층</b></span><span class="rm-lives" id="rmLives"></span>' +
+          '<span class="rm-turn" id="rmTurn"></span><span id="rmGameStats">0층</span></div><div class="rm-game-area" id="rmGameArea"></div></div>';
+        var area = document.getElementById('rmGameArea');
+        function who(d) { return mem[(base + Math.floor(d / turn)) % n]; }
+        function bar() {
+          var h = ''; for (var i = 0; i < lives; i++) h += '<i class="' + (i < livesLeft ? 'on' : '') + '">♥</i>';
+          document.getElementById('rmLives').innerHTML = '목숨 ' + h;
+          document.getElementById('rmTurn').innerHTML = SOLO ? '혼자서 쌓기!' : '지금: <b>' + esc(who(drops)) + '</b> (' + (drops % turn + 1) + '/' + turn + '번째)';
+        }
+        function overlay(inner, btn, fn) {
+          var o = document.createElement('div'); o.className = 'rm-pass';
+          o.innerHTML = '<div class="g-card">' + inner + '<button class="big-btn">' + btn + '</button></div>';
+          area.appendChild(o);
+          o.querySelector('button').onclick = function () { o.remove(); fn(); };
+        }
+        function card(title, text, btn) {
+          area.innerHTML = '';
+          overlay('<div class="g-icon">' + Games.svg('gift') + '</div><h3>' + title + '</h3><p>' + text + '</p>', btn, start);
+        }
+        function start() {
+          stopGame(); area.innerHTML = ''; drops = 0; livesLeft = lives; bar();
+          var inst = Games.mount(area, r.game, {
+            goal: r.goal, lives: lives,
+            stats: function (h) { var el = document.getElementById('rmGameStats'); if (el) el.innerHTML = h; },
+            lifeLost: function (left) { livesLeft = left; bar(); var lv = document.getElementById('rmLives'); lv.classList.remove('hit'); void lv.offsetWidth; lv.classList.add('hit'); },
+            afterDrop: function (d) {
+              drops = d; bar();
+              if (d % turn !== 0) return false;
+              var nx = who(d);
+              overlay('<h3>' + esc(nx) + ' 차례!</h3><p>폰을 <b>' + esc(nx) + '</b>에게 넘겨 줘.<br>다른 친구들은 "지금!" 하고 타이밍을 알려 줘!</p>', '준비 완료!', function () { inst.resume(); });
+              return true;
+            },
+            end: function (score) {
+              setTimeout(function () {
+                if (!document.getElementById('rmGameArea')) return;
+                if (score >= r.goal) solved(r);
+                else {
+                  stopGame(); base = (base + Math.floor(drops / turn) + 1) % n;
+                  card('탑이 무너졌어! ' + score + '층', SOLO ? '목숨을 다 썼어. 한 번 더 도전!' : '목숨을 다 썼어. 이번엔 <b>' + esc(who(0)) + '</b>부터 다시 도전!', '다시 도전');
+                }
+              }, 600);
+            }
+          });
+          gameInst = inst;
+        }
+        bar();
+        if (SOLO) card('산타의 선물 탑!', '선물이 아래 선물과 겹칠 때 눌러서 <b>' + r.goal + '층</b>을 쌓아 봐! 목숨은 ' + lives + '개야.', '시작!');
+        else card('다 같이 쌓는 선물 탑!', esc(fill(r.intro, r)) + '<br>첫 번째 선수: <b>' + esc(who(0)) + '</b>', '시작!');
+      },
+      relay: function (B, r) {
+        if (SOLO) return soloRelay(B, r);
+        var mem = st.members, n = mem.length;
+        function draw() {
+          var k = st.relay.length;
+          if (k >= n) return reveal();
+          var from = mem[k], to = mem[(k + 1) % n];
+          B.innerHTML = '<div class="rm-split"><div class="rx-tree">' + treeSvg(n, k) + '<div class="rx-count">' + k + ' / ' + n + '명 완료</div></div>' +
+            '<div class="rm-paper rx-card"><div class="rm-intro2" style="text-align:left">' + esc(r.intro) + '</div>' +
+            '<div class="rx-turn"><b>' + esc(from) + '</b> 차례! <span>→ ' + esc(to) + '에게</span></div>' +
+            '<p class="rx-prompt">' + esc(r.prompt) + '</p>' +
+            '<textarea id="rxText" maxlength="60" placeholder="' + esc(to) + '에게 한 줄!"></textarea>' +
+            '<div class="tw-foot"><span class="tw-err" id="rxErr"></span><span class="tw-len" id="rxLen">0 / 60</span></div>' +
+            '<button class="big-btn" id="rxNext">' + (k + 1 < n ? '다 썼어! ' + esc(to) + '에게 폰 넘기기' : '다 썼어! 트리에 불 켜기') + '</button></div></div>';
+          var ta = document.getElementById('rxText');
+          ta.addEventListener('input', function () { document.getElementById('rxLen').textContent = ta.value.length + ' / 60'; document.getElementById('rxErr').textContent = ''; });
+          document.getElementById('rxNext').onclick = function () {
+            var t = ta.value.trim(), err = t.length < 5 ? '조금만 더 길게 써 줘! (5자 이상)' : S.checkTreeMessage(t);
+            if (err) { document.getElementById('rxErr').textContent = err; return; }
+            st.relay.push({ from: from, to: to, msg: t }); save(); api('escRelay', { team: st.team, from: from, to: to, msg: t }); Games.sfx('match'); draw();
+          };
+        }
+        function reveal() {
+          B.innerHTML = '<div class="rm-split"><div class="rx-tree lit">' + treeSvg(n, n) + '<div class="rx-count">트리에 불이 켜졌어!</div></div>' +
+            '<div class="rm-paper rx-reveal"><h4>트리에 걸린 메시지</h4>' +
+            st.relay.map(function (x) { return '<div class="rx-msg"><b>To. ' + esc(x.to) + '</b>' + esc(x.msg) + '<span>from. ' + esc(x.from) + '</span></div>'; }).join('') +
+            '<button class="big-btn" id="rxKey">열쇠 받기</button></div></div>';
+          document.getElementById('rxKey').onclick = function () { solved(r); };
+        }
+        draw();
+      }
+    };
+
+    // 개인전 롤링페이퍼: 산타가 정해 준 선생님 1명에게
+    function soloRelay(B, r) {
+      var to = st.target || '산타';
+      if (st.relay.length) {
+        B.innerHTML = '<div class="rm-split"><div class="rx-tree lit">' + treeSvg(1, 1) + '<div class="rx-count">트리에 불이 켜졌어!</div></div>' +
+          '<div class="rm-paper rx-reveal"><h4>' + esc(to) + ' 선생님에게 보낸 메시지</h4><div class="rx-msg"><b>To. ' + esc(to) + '</b>' + esc(st.relay[0].msg) + '<span>from. ' + esc(team.name) + '</span></div>' +
+          '<p class="rm-intro2" style="text-align:left">탈출하면 <b>나에게 온 메시지</b>도 볼 수 있어!</p><button class="big-btn" id="rxKey">열쇠 받기</button></div></div>';
+        document.getElementById('rxKey').onclick = function () { solved(r); };
+        return;
+      }
+      B.innerHTML = '<div class="rm-split"><div class="rx-tree">' + treeSvg(1, 0) + '<div class="rx-count">산타가 골라 준 사람</div></div>' +
+        '<div class="rm-paper rx-card"><div class="rm-intro2" style="text-align:left">트리에 불을 켜야 열쇠가 보여! 산타가 골라 준 선생님에게 한 줄을 써 줘. 받은 사람은 탈출하면 볼 수 있어.</div>' +
+        '<div class="rx-turn"><span>→ ' + esc(to) + ' 선생님에게</span></div>' +
+        '<p class="rx-prompt">' + esc(r.prompt) + '</p>' +
+        '<textarea id="rxText" maxlength="60" placeholder="' + esc(to) + ' 선생님에게 한 줄!"></textarea>' +
+        '<div class="tw-foot"><span class="tw-err" id="rxErr"></span><span class="tw-len" id="rxLen">0 / 60</span></div>' +
+        '<button class="big-btn" id="rxNext">다 썼어! 트리에 불 켜기</button></div></div>';
+      var ta = document.getElementById('rxText');
+      ta.addEventListener('input', function () { document.getElementById('rxLen').textContent = ta.value.length + ' / 60'; document.getElementById('rxErr').textContent = ''; });
+      document.getElementById('rxNext').onclick = function () {
+        var t = ta.value.trim(), err = t.length < 5 ? '조금만 더 길게 써 줘! (5자 이상)' : S.checkTreeMessage(t);
+        if (err) { document.getElementById('rxErr').textContent = err; return; }
+        st.relay.push({ from: team.name, to: to, msg: t }); save();
+        api('escRelay', { team: st.team, from: team.name, to: to, msg: t });
+        Games.sfx('match'); soloRelay(B, r);
+      };
+    }
+
+    // ----- 마지막: 중3 문 -----
+    function result() {
+      var rec = S.escRecord(st), extra = [];
+      if (rec.paid) extra.push('힌트 ' + rec.paid + '번 +' + escFmtLong(rec.paid * E.hintPenalty));
+      if (rec.skips) extra.push('넘어가기 ' + rec.skips + '번 +' + escFmtLong(rec.skips * E.skipPenalty));
+      return '<b>' + esc(team.name) + '</b> 탈출 기록<div class="esc-rec">' + escFmtLong(rec.total) + '</div><small>걸린 시간 ' + escFmtLong(rec.elapsed) +
+        (extra.length ? ' · ' + extra.join(' · ') : ' · 벌점 없이 탈출!') + '</small>';
+    }
+    function finale() {
+      go('door');
+      var m = document.getElementById('escFinal'), btn = document.getElementById('escFinalBtn');
+      var slots = document.getElementById('escSlots');
+      slots.innerHTML = E.rooms.map(function () { return '<i>' + KEY + '</i>'; }).join('');
+      document.getElementById('escResult').innerHTML = '';
+      function done(rw) {
+        slots.querySelectorAll('i').forEach(function (x) { x.classList.add('in'); });
+        document.getElementById('escFinalTitle').textContent = '탈출 성공!!!';
+        document.getElementById('escFinalText').textContent = '산타: "호호호, 졌다 졌어! 중3으로 가는 문을 열어 줄게!"';
+        rw = rw || st.reward;
+        document.getElementById('escResult').innerHTML = result() + (rw ? '<div class="esc-reward">' + (rw.order ? rw.order + '번째로 탈출! ' : '') + '<b>+' + Number(rw.amount).toLocaleString() + '원</b>' + (SOLO ? '' : ' (1인당)') + '</div>' : '') +
+          (SOLO ? '<div class="esc-inbox" id="escInbox"></div>' : '');
+        if (SOLO) api('escInbox', who()).then(function (r) {
+          var box = document.getElementById('escInbox'); if (!box || !r.ok) return;
+          box.innerHTML = r.items.length ? '<h5>나에게 온 메시지</h5>' + r.items.map(function (x) { return '<div class="rx-msg">' + esc(x.msg) + '<span>from. ' + esc(x.from) + '</span></div>'; }).join('') :
+            '<h5>나에게 온 메시지</h5><div class="rx-msg">아직 없어! 다른 선생님이 4번 방을 지나면 도착해.</div>';
+        });
+        btn.disabled = false; btn.textContent = '문 열고 나가기';
+        btn.onclick = function () { m.classList.remove('on'); Door.open(); };
+      }
+      if (st.finishedAt) { done(); m.classList.add('on'); return; }
+      document.getElementById('escFinalTitle').textContent = '열쇠 ' + E.rooms.length + '개를 모두 모았어!';
+      document.getElementById('escFinalText').textContent = '열쇠를 꽂고 문을 열어 봐!';
+      btn.disabled = false; btn.textContent = '열쇠 꽂기';
+      btn.onclick = function () {
+        btn.disabled = true;
+        slots.querySelectorAll('i').forEach(function (x, i) { setTimeout(function () { x.classList.add('in'); Games.sfx('flip'); }, 320 * i); });
+        setTimeout(function () {
+          st.finishedAt = Date.now(); tick();
+          save().then(function (r) {
+            if (r && r.reward) { st.reward = r.reward; if (typeof r.points === 'number' && SOLO) me.points = r.points; }
+            Games.sfx('win'); Games.confetti(stage); setTimeout(function () { Games.confetti(stage); }, 700);
+            done(st.reward);
+          }).catch(function () { done(); });
+        }, 320 * E.rooms.length + 400);
+      };
+      m.classList.add('on');
+    }
+
+    function afterDoor() { if (active() && SOLO && st && st.finishedAt) { toVillage(); return true; } return false; }
+    return { active: active, route: route, renderMap: renderMap, resume: resume, afterDoor: afterDoor };
+  })();
+
+  // ---------- 선생님 상황판 (?board) ----------
+  var Board = (function () {
+    var E = S.ESCAPE, timer = null, lastDone = {};
+    var SHORT = E.rooms.map(function (r) { return r.title; });
+    function card(t, st, rank, many) {
+      var head = '<div class="bd-head">' + Games.svg(t.char) + '<b>' + esc(t.name) + '</b>' + (rank ? '<span class="bd-rank r' + rank + '">' + rank + '위</span>' : '') + '</div>';
+      if (!st) return '<div class="bd-card wait">' + head + '<div class="bd-status">입장 기다리는 중…</div></div>';
+      var cur = S.escCurrent(st), rec = S.escRecord(st), n = E.rooms.length;
+      var path = E.rooms.map(function (r, i) {
+        var cls = i < cur ? 'ok' : i === cur && st.startedAt && !st.finishedAt ? 'now' : '';
+        return '<div class="bd-node ' + cls + '"><i>' + (i < cur ? KEY_SVG : i + 1) + '</i>' + (many ? '' : '<span>' + esc(SHORT[i]) + '</span>') + '</div>';
+      }).join('<b class="bd-line"></b>');
+      var status;
+      if (st.finishedAt) status = '<div class="bd-done">탈출 성공!<div class="bd-rec">' + escFmt(rec.total) + '</div></div>';
+      else if (!st.startedAt) status = '<div class="bd-status">산타 편지 읽는 중…</div>';
+      else if (cur >= n) status = '<div class="bd-status hot">열쇠 다 모음! 문 여는 중…</div>';
+      else {
+        var t0 = st.roomStart && st.roomStart[E.rooms[cur].id], rs = t0 ? Math.floor((Date.now() - t0) / 1000) : 0;
+        status = '<div class="bd-status' + (rs >= E.roomMinutes * 60 ? ' over' : '') + '">' + (cur + 1) + '번 방 <b>' + esc(E.rooms[cur].title) + '</b> ' + (t0 ? '도전 중 · ' + escFmt(rs) : '찾아가는 중') + '</div>';
+      }
+      return '<div class="bd-card' + (st.finishedAt ? ' fin' : '') + '">' + head +
+        (many ? '' : '<div class="bd-mem">' + esc((st.members || []).join(' · ')) + '</div>') +
+        '<div class="bd-keys">' + E.rooms.map(function (r) { return '<i class="' + (st.keys.indexOf(r.id) >= 0 ? 'on' : '') + '">' + KEY_SVG + '</i>'; }).join('') + '</div>' +
+        '<div class="bd-path">' + path + '</div>' + status +
+        '<div class="bd-stats"><span>열쇠 <b>' + st.keys.length + '</b>/' + n + '</span><span>걸린 시간 <b>' + escFmt(rec.elapsed) + '</b></span><span>힌트 <b>' + rec.paid + '</b> · 넘어가기 <b>' + rec.skips + '</b></span></div></div>';
+    }
+    function rankOf(list) {
+      var sorted = list.filter(function (x) { return x.st && x.st.startedAt; }).slice().sort(function (a, b) {
+        var fa = !!a.st.finishedAt, fb = !!b.st.finishedAt;
+        if (fa !== fb) return fa ? -1 : 1;
+        if (fa) return ((a.st.reward && a.st.reward.order) || 99) - ((b.st.reward && b.st.reward.order) || 99) || a.st.finishedAt - b.st.finishedAt;
+        var ka = a.st.keys.length, kb = b.st.keys.length;
+        if (ka !== kb) return kb - ka;
+        return S.escRecord(a.st).total - S.escRecord(b.st).total;
+      });
+      var r = {}; sorted.forEach(function (x, i) { r[x.t.id] = i + 1; }); return r;
+    }
+    function draw(teams) {
+      var list = teams.map(function (x) { return { t: { id: x.id, name: x.name, char: x.char || 'posu' }, st: x.state }; });
+      var many = list.length > 3;
+      document.getElementById('bdGrid').classList.toggle('many', many);
+      var rk = rankOf(list);
+      var starts = list.filter(function (x) { return x.st && x.st.startedAt; }).map(function (x) { return x.st.startedAt; });
+      var clock = document.getElementById('bdClock');
+      if (starts.length) {
+        var left = E.minutes * 60 - Math.floor((Date.now() - Math.min.apply(null, starts)) / 1000);
+        clock.innerHTML = '<span>' + (left >= 0 ? '자정까지' : '자정 지남') + '</span>' + (left >= 0 ? escFmt(left) : '+' + escFmt(-left));
+        clock.classList.toggle('over', left < 0);
+      } else clock.innerHTML = '<span>자정까지</span>' + escFmt(E.minutes * 60);
+      document.getElementById('bdGrid').innerHTML = list.map(function (x) { return card(x.t, x.st, rk[x.t.id], many); }).join('');
+      list.forEach(function (x) {
+        if (x.st && x.st.finishedAt && !lastDone[x.t.id]) {
+          if (lastDone._init) { Games.sfx('win'); Games.confetti(document.getElementById('stage')); toast(esc(x.t.name) + ' 탈출 성공!'); }
+          lastDone[x.t.id] = true;
+        }
+      });
+      lastDone._init = true;
+    }
+    function load() { return api('escBoard', {}).then(function (r) { if (r.ok) draw(r.teams); }); }
+    function start() {
+      document.body.classList.add('board');
+      go('board'); load();
+      clearInterval(timer); timer = setInterval(load, 2000);
+    }
+    return { start: start };
+  })();
+
   // ---------- 게임에서 쓰는 것 ----------
   window.CV = {
     go: go,
@@ -2122,8 +3371,10 @@ body {
 
   // ---------- 새로고침해도 로그인 유지 ----------
   try {
-    var saved = JSON.parse(sessionStorage.getItem('cv-me') || 'null');
-    if (saved) { onLogin(saved); go(sessionStorage.getItem('cv-screen') || 'map'); }
+    var saved = JSON.parse(sessionStorage.getItem('cv-me') || 'null'), savedEsc = sessionStorage.getItem('cv-esc');
+    if (/[?&]board/.test(location.search)) Board.start();
+    else if (savedEsc) { go('invite'); Esc.resume(savedEsc); }
+    else if (saved) { onLogin(saved); go(sessionStorage.getItem('cv-screen') || 'map'); }
     else go('invite');
   } catch (e) { go('invite'); }
   document.addEventListener('pointerdown', function () { if (me) Music.start(); }, { once: true });
