@@ -7,8 +7,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
-<script src="shared.js?v=18"></script>
-<script src="games.js?v=18"></script>
+<script src="shared.js?v=19"></script>
+<script src="games.js?v=19"></script>
 <style>
 :root {
   --red: #C8202F; --red-dark: #8E1220; --cream: #FFF6E4; --paper: #FFF9EC;
@@ -1587,7 +1587,7 @@ body.board #previewTag { opacity: .5; }
 (function () {
   var S = window.SHARED;
   var V = S.VERSION;
-  var NEED_VERSION = 18;
+  var NEED_VERSION = 19;
   if (V < NEED_VERSION || !window.Games) {
     setTimeout(function () { toast('파일이 일부 예전 버전이야!<br><span style="font-size:1.5cqw">index.html·shared.js·games.js를 같이 올리고 새로고침해 줘.</span>'); }, 800);
   }
