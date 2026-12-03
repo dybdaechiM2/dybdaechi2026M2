@@ -11,8 +11,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
-<script src="shared.js?v=21"></script>
-<script src="games.js?v=21"></script>
+<script src="shared.js?v=22"></script>
+<script src="games.js?v=22"></script>
 <style>
 :root {
   --red: #C8202F; --red-dark: #8E1220; --cream: #FFF6E4; --paper: #FFF9EC;
@@ -286,6 +286,9 @@ body {
 .wh-float { position: absolute; left: 50%; top: 10%; transform: translateX(-50%); font-size: 2.6cqw; color: var(--green); animation: floatUp .7s forwards; pointer-events: none; text-shadow: 0 0 .3cqw #fff; }
 .wh-float.bad { color: var(--red); }
 @keyframes floatUp { to { top: -20%; opacity: 0; } }
+.rm-game-area .wh-wrap { grid-template-columns: repeat(3, 11cqw); gap: .4cqw 4cqw; }
+.rm-game-area .wh-hole { width: 11cqw; height: 11cqw; }
+.rm-game-area:has(.wh-wrap) { background: linear-gradient(#BFD9F2, #EEF5FD 60%, #FFFFFF); }
 .game-area:has(.wh-wrap) { background: linear-gradient(#BFD9F2, #EEF5FD 60%, #FFFFFF); }
 
 /* 메모리 카드 */
@@ -875,13 +878,16 @@ body.escape .esc-layer { display: block; }
 .rm-intro2 { font-size: 1.35cqw; line-height: 1.55; text-align: center; color: #7A5A45; }
 .rm-qs { margin: 0; padding-left: 2.2cqw; display: flex; flex-direction: column; gap: 1.1cqw; }
 .rm-qs li { font-size: 1.6cqw; }
+.rm-qmore { display: none; position: sticky; bottom: -1.7cqw; margin: .6cqw -2cqw -1.6cqw; padding: .5cqw; text-align: center; font-size: 1.7cqw; color: #fff; background: rgba(200,32,47,.88); }
 .rm-opts { display: flex; flex-wrap: wrap; gap: .5cqw .7cqw; margin-top: .45cqw; }
 .rm-opts span { font-size: 1.35cqw; background: #FFF3DC; border-radius: 999px; padding: .15cqw .9cqw .15cqw .3cqw; display: inline-flex; align-items: center; gap: .4cqw; }
 .rm-opts i, .rm-choices i {
   font-style: normal; width: 1.9cqw; height: 1.9cqw; border-radius: 50%; background: var(--brown); color: #fff; font-size: 1.1cqw;
   display: inline-flex; align-items: center; justify-content: center; flex: none;
 }
-.lock { position: relative; width: 27cqw; padding-top: 7.4cqw; }
+.lock { position: relative; width: fit-content; min-width: 27cqw; padding-top: 7.4cqw; }
+.rm-game-area .mm-grid { grid-template-columns: repeat(8, 8.6cqw); gap: 1cqw; }
+.rm-game-area .mm-card { width: 8.6cqw; height: 8.6cqw; }
 .lock-shackle {
   position: absolute; left: 50%; top: 0; width: 14cqw; height: 13cqw; margin-left: -7cqw; border: 1.6cqw solid #AEB7C2; border-bottom: 0;
   border-radius: 7cqw 7cqw 0 0; box-shadow: inset 0 0 0 .25cqw var(--brown), 0 0 0 .25cqw var(--brown);
@@ -975,16 +981,16 @@ body.escape .esc-layer { display: block; }
 .rx-reveal .big-btn { display: block; margin: 1cqw auto 0; }
 /* 방탈출 창 */
 .modal.esc-join { width: 60cqw; }
-.esc-teams { display: flex; gap: 1cqw; justify-content: center; margin-bottom: 1.2cqw; }
+.esc-teams { display: grid; grid-template-columns: repeat(5, 1fr); gap: .7cqw; margin-bottom: 1cqw; }
 .esc-teams button {
   flex: 1; font-family: var(--font); font-size: 1.7cqw; color: var(--brown); background: #FFF6E4; border: .25cqw solid #C9A27E;
-  border-radius: 1.4cqw; padding: .8cqw; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: .3cqw;
+  border-radius: 1.4cqw; padding: .4cqw .3cqw; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: .1cqw; white-space: nowrap; font-size: 1.5cqw;
 }
-.esc-teams button svg { width: 5cqw; height: 5cqw; }
+.esc-teams button svg { width: 3.6cqw; height: 3.6cqw; }
 .esc-teams button.on { border-color: var(--red); background: #FFE3E3; box-shadow: 0 0 0 .25cqw rgba(200,32,47,.3); }
 .esc-join .gb-input { text-align: center; margin-bottom: 1cqw; }
 .esc-members-h { font-size: 1.3cqw; color: #7A5A45; margin-bottom: .5cqw; }
-.esc-members { display: grid; grid-template-columns: repeat(5, 1fr); gap: .6cqw; margin-bottom: .4cqw; }
+.esc-members { display: grid; grid-template-columns: repeat(2, 1fr); gap: .6cqw; margin-bottom: .4cqw; }
 .esc-members input {
   min-width: 0; font-family: var(--font); font-size: 1.5cqw; text-align: center; color: var(--brown); border: .2cqw solid #A9785A;
   border-radius: 999px; padding: .5cqw .3cqw; background: #FFFDF7; outline: none;
@@ -1034,6 +1040,19 @@ body.escape .esc-layer { display: block; }
 .rm-envs i.now { background: #FFD43B; } .rm-envs i.ok { background: #8CE99A; }
 .rm-code { font-size: 2.6cqw; text-align: center; color: var(--red); background: #FFF3C4; border: .2cqw dashed #C9962B; border-radius: 1cqw; padding: .5cqw 1cqw; margin: .4cqw 0 1cqw; letter-spacing: .15cqw; line-height: 1.3; }
 .rm-code.mirror { font-size: 2.2cqw; }
+.rm-code.tiles { display: flex; justify-content: center; gap: .5cqw; background: none; border: 0; padding: 0; }
+.rm-code.tiles i { font-style: normal; width: 3.2cqw; height: 3.6cqw; display: flex; align-items: center; justify-content: center; background: #FFF3C4; border: .2cqw solid #C9962B; border-radius: .6cqw; box-shadow: 0 .25cqw 0 #C9962B; }
+.rm-abcline { display: grid; grid-template-columns: repeat(13, 1fr); gap: .25cqw; margin-bottom: .6cqw; }
+.rm-abcline i { font-style: normal; text-align: center; font-size: 1.35cqw; color: #2F4F9A; background: #FFFDF5; border: .12cqw solid #E2CDAE; border-radius: .4cqw; }
+.esc-miss, .room-miss { font-size: 1.2cqw; color: #7A5A45; background: #F1E3CB; border-radius: 999px; padding: .1cqw .7cqw; white-space: nowrap; margin-left: .4cqw; }
+.esc-miss b, .room-miss b { font-weight: normal; color: var(--red); }
+.esc-miss.hit, .room-miss.hit { animation: missHit .6s; }
+@keyframes missHit { 0%, 100% { transform: scale(1); } 30% { transform: scale(1.35); background: var(--red); color: #fff; } }
+.gm-steps { display: flex; gap: .5cqw; align-items: center; }
+.gm-steps i { font-style: normal; font-size: 1.15cqw; padding: .1cqw .7cqw; border-radius: 999px; background: #EFE3CF; color: #9A8670; }
+.gm-steps i.ok { background: #E7F7EC; color: var(--green); }
+.gm-steps i.now { background: var(--red); color: #fff; }
+.esc-grade { margin-top: .5cqw; font-size: 1.4cqw; color: #7A5A45; }
 .rm-abc { display: grid; grid-template-columns: repeat(13, 1fr); gap: .3cqw; background: #FFFDF5; }
 .rm-abc span { display: flex; flex-direction: column; align-items: center; font-size: 1.05cqw; color: #7A5A45; border: .12cqw solid #E2CDAE; border-radius: .4cqw; padding: .15cqw 0; line-height: 1.3; }
 .rm-abc b { font-weight: normal; font-size: 1.4cqw; color: #2F4F9A; }
@@ -1088,6 +1107,8 @@ body.escape .esc-layer { display: block; }
 .bd-status.hot { background: #FFF3BF; color: #B35C00; }
 .bd-done { text-align: center; font-size: 2.4cqw; color: var(--red); background: #FFF3BF; border-radius: 1cqw; padding: .6cqw; }
 .bd-rec { font-size: 4.4cqw; color: var(--brown); line-height: 1.1; font-variant-numeric: tabular-nums; }
+.bd-pt { font-size: 1.4cqw; color: var(--green); }
+.bd-grid.many .bd-pt { font-size: 1.1cqw; }
 .bd-stats { margin-top: auto; display: flex; justify-content: space-between; font-size: 1.3cqw; color: #7A5A45; border-top: .2cqw dashed #E2CDAE; padding-top: .8cqw; }
 .bd-stats b { font-weight: normal; color: var(--brown); font-size: 1.6cqw; }
 body.board #previewTag { opacity: .5; }
@@ -1300,12 +1321,17 @@ body.kb #stage { margin: 0 auto; }
   /* 1번 방: 숫자 금고 */
   .rm-intro { font-size: 2.1cqw; }
   .rm-intro2 { font-size: 1.9cqw; }
-  .rm-qs { gap: 1.4cqw; padding-left: 3cqw; }
-  .rm-qs li { font-size: 2.3cqw; }
+  .rm-qs { gap: .9cqw; padding-left: 3cqw; }
+  .rm-qs li { font-size: 2.1cqw; }
+  .rm-qmore { display: block; }
   .rm-opts { gap: .7cqw 1cqw; margin-top: .6cqw; }
   .rm-opts span { font-size: 2cqw; padding: .2cqw 1.1cqw .2cqw .3cqw; }
   .rm-opts i, .rm-choices i { width: 2.7cqw; height: 2.7cqw; font-size: 1.6cqw; }
-  .lock { width: 32cqw; padding-top: 7cqw; }
+  .lock { min-width: 32cqw; padding-top: 7cqw; }
+  .dials.n6 { gap: .5cqw; } .dials.n6 .dial button, .dials.n6 .dial b { width: 4.9cqw; }
+  .letters.n6 { gap: .5cqw; } .letters.n6 input { width: 4.8cqw; }
+  .letters.n7 { gap: .4cqw; } .letters.n7 input { width: 4.2cqw; font-size: 3.4cqw; }
+  .lock-body { padding-left: .9cqw; padding-right: .9cqw; }
   .lock-shackle { width: 13cqw; height: 12cqw; margin-left: -6.5cqw; border-width: 1.5cqw; }
   .dials { gap: 1cqw; }
   .dial button { width: 6.2cqw; height: 4.4cqw; font-size: 2cqw; }
@@ -1323,6 +1349,11 @@ body.kb #stage { margin: 0 auto; }
   .rm-code { font-size: 3.6cqw; }
   .rm-code.mirror { font-size: 3cqw; }
   .rm-abc { gap: .4cqw; }
+  .rm-code.tiles i { width: 4.4cqw; height: 4.8cqw; }
+  .rm-abcline i { font-size: 1.9cqw; }
+  .esc-miss, .room-miss { font-size: 1.7cqw; }
+  .gm-steps i { font-size: 1.6cqw; }
+  .esc-grade { font-size: 1.9cqw; }
   .rm-abc span { font-size: 1.5cqw; }
   .rm-abc b { font-size: 2cqw; }
   .rm-clue1 { font-size: 2.2cqw; }
@@ -1372,7 +1403,8 @@ body.kb #stage { margin: 0 auto; }
   .esc-inbox { max-height: 13cqw; }
   .esc-inbox h5 { font-size: 1.9cqw; }
   #escFinalBtn { font-size: 2.6cqw; }
-  .esc-join .esc-teams button { font-size: 2.2cqw; }
+  .esc-join .esc-teams button { font-size: 2cqw; }
+  .modal.esc-join { width: 72cqw; }
   .esc-members-h, .esc-join .tw-err { font-size: 1.8cqw; }
   .esc-members input { font-size: 2cqw; }
   /* 마켓 */
@@ -1502,7 +1534,7 @@ body.kb #stage { margin: 0 auto; }
       <input id="inCode" type="password" placeholder="초대코드 입력" inputmode="numeric" autocomplete="off" aria-label="초대코드">
     </label>
     <div class="login-msg" id="loginMsg"></div>
-    <button class="esc-entry" id="escEntry">산타 마을 탈출 · 팀으로 입장</button>
+    <button class="esc-entry" id="escEntry">산타 마을 탈출 시작!</button>
     <button class="village-entry" id="loginBtn">마을로 입장하기</button>
   </section>
 
@@ -1729,6 +1761,7 @@ body.kb #stage { margin: 0 auto; }
       <div class="room-no" id="roomNo"></div>
       <div class="room-title"><b id="roomTitle"></b><span id="roomSub"></span></div>
       <span class="room-clock" id="roomClock"></span>
+      <span class="room-miss">실수 <b class="esc-missn">0</b></span>
       <div class="esc-keys" id="roomKeys"></div>
       <b class="esc-time"></b>
       <button class="small-btn" id="roomHint">힌트</button>
@@ -1849,7 +1882,7 @@ body.kb #stage { margin: 0 auto; }
     <h3>산타 마을 탈출 · 팀 입장</h3>
     <div class="esc-teams" id="escTeams"></div>
     <input id="escCode" class="gb-input" placeholder="팀 코드" inputmode="numeric" autocomplete="off" aria-label="팀 코드">
-    <div class="esc-members-h">팀원 이름 (2~5명, 이미 시작한 팀은 안 적어도 돼)</div>
+    <div class="esc-members-h">팀원 이름 2명 (명단에 있는 이름 그대로! 이미 시작한 팀은 안 적어도 돼)</div>
     <div class="esc-members" id="escMembers"></div>
     <div class="tw-err" id="escJoinErr"></div>
     <div class="g-btns"><button class="big-btn light" id="escJoinCancel">취소</button><button class="big-btn" id="escJoinOk">입장하기</button></div>
@@ -1889,7 +1922,7 @@ body.kb #stage { margin: 0 auto; }
 (function () {
   var S = window.SHARED;
   var V = S.VERSION;
-  var NEED_VERSION = 21;
+  var NEED_VERSION = 22;
   if (V < NEED_VERSION || !window.Games) {
     setTimeout(function () { toast('파일이 일부 예전 버전이야!<br><span style="font-size:1.5cqw">index.html·shared.js·games.js를 같이 올리고 새로고침해 줘.</span>'); }, 800);
   }
@@ -1914,6 +1947,10 @@ body.kb #stage { margin: 0 auto; }
     { name: '백혜란', code: '9462', grade: '', teacher: '모의 테스트', points: 3000 },
     { name: '이예지', code: '5708', grade: '', teacher: '모의 테스트', points: 3000 },
     { name: '이현애', code: '1849', grade: '', teacher: '모의 테스트', points: 3000 },
+    { name: '박서준', code: '1001', grade: 2, teacher: '김태유', points: 0 },
+    { name: '최유나', code: '1002', grade: 2, teacher: '김태유', points: 0 },
+    { name: '한지민', code: '1003', grade: 2, teacher: '손주아', points: 0 },
+    { name: '오민재', code: '1004', grade: 2, teacher: '손주아', points: 0 },
     { name: '김덕배', code: '11111111', grade: 4, teacher: '김', points: 12000 },
     { name: '이하늘', code: '1234', grade: 4, teacher: '박', points: 8500 },
     { name: '이하늘', code: '1234', grade: 5, teacher: '최', points: 6000 },
@@ -1976,12 +2013,22 @@ body.kb #stage { margin: 0 auto; }
           var T9 = S.ESCAPE.teams.filter(function (t) { return t.id === d.team; })[0];
           if (!T9) return ok({ ok: false, msg: '팀을 골라 줘!' });
           if (String(d.code || '').trim() !== T9.code) return ok({ ok: false, msg: '팀 코드가 틀렸어!' });
-          var es9 = fakeEsc(d.team);
+          var tid9 = S.escDay() + ':' + T9.id, es9 = fakeEsc(tid9);
           if (!es9) {
-            var mem9 = (d.members || []).map(function (x) { return String(x).trim(); }).filter(Boolean).slice(0, 5);
-            if (mem9.length < 2) return ok({ ok: false, msg: '팀원 이름을 2명 이상 적어 줘!' });
-            es9 = { team: T9.id, members: mem9, startedAt: null, keys: [], hints: {}, free: {}, skips: {}, offered: {}, prog: {}, roomStart: {}, relay: [], finishedAt: null };
-            try { localStorage.setItem('cv-esc-' + T9.id, JSON.stringify(es9)); } catch (e) {}
+            var mem9 = (d.members || []).map(function (x) { return String(x).replace(/\s/g, ''); }).filter(Boolean);
+            if (mem9.length !== S.ESCAPE.teamSize) return ok({ ok: false, msg: '팀원 이름을 ' + S.ESCAPE.teamSize + '명 적어 줘!' });
+            if (mem9[0] === mem9[1]) return ok({ ok: false, msg: '같은 이름을 두 번 적었어!' });
+            var who9 = [];
+            for (var m9 = 0; m9 < mem9.length; m9++) {
+              var f9 = FAKE_STUDENTS.filter(function (x) { return x.name === mem9[m9]; });
+              if (!f9.length) return ok({ ok: false, msg: '"' + mem9[m9] + '"은(는) 명단에 없어. 이름을 다시 확인해 줘!' });
+              if (f9.length > 1) return ok({ ok: false, msg: '"' + mem9[m9] + '" 이름이 2명이야. 선생님께 말해 줘!' });
+              var busy9 = Object.keys(localStorage).filter(function (k) { return k.indexOf('cv-esc-' + S.escDay() + ':') === 0; }).some(function (k) { try { return JSON.parse(localStorage.getItem(k)).members.indexOf(mem9[m9]) >= 0; } catch (e) { return false; } });
+              if (busy9) return ok({ ok: false, msg: '"' + mem9[m9] + '"은(는) 오늘 이미 다른 팀으로 들어갔어!' });
+              who9.push({ name: f9[0].name, grade: f9[0].grade, teacher: f9[0].teacher });
+            }
+            es9 = { team: tid9, members: mem9, who: who9, teacher: who9[0].teacher, miss: 0, startedAt: null, keys: [], hints: {}, free: {}, skips: {}, offered: {}, prog: {}, roomStart: {}, relay: [], finishedAt: null };
+            try { localStorage.setItem('cv-esc-' + tid9, JSON.stringify(es9)); } catch (e) {}
           }
           return ok({ ok: true, state: es9 });
         }
@@ -1997,20 +2044,22 @@ body.kb #stage { margin: 0 auto; }
               return { id: id, name: x.name, char: (e1 && e1.char) || ['posu', 'wabi', 'dibi', 'kkomi', 'sora', 'bora'][i % 6], state: e1 };
             }) });
           }
-          return ok({ ok: true, teams: S.ESCAPE.teams.map(function (t) { return { id: t.id, name: t.name, char: t.char, state: fakeEsc(t.id) }; }) });
+          return ok({ ok: true, teams: S.ESCAPE.teams.map(function (t) { return { id: t.id, name: t.name, char: t.char, state: fakeEsc(S.escDay() + ':' + t.id) }; }) });
         }
         if (action === 'escSave') {
           var prev = fakeEsc(d.team), nst = d.state, out = { ok: true };
           if (prev && prev.reward) nst.reward = prev.reward;
+          if (prev) nst.miss = Math.max(prev.miss || 0, nst.miss || 0);
           if (nst.finishedAt && !nst.reward) {
-            var order = 1;
-            Object.keys(localStorage).forEach(function (k) { if (k.indexOf('cv-esc-') === 0 && k !== 'cv-esc-' + d.team) { try { if (JSON.parse(localStorage.getItem(k)).reward) order++; } catch (e) {} } });
-            nst.reward = { amount: S.escReward(nst.keys.length, order), order: order };
+            var order = 1, day = String(d.team).split(':')[0];
+            Object.keys(localStorage).forEach(function (k) { if (k.indexOf('cv-esc-') === 0 && k !== 'cv-esc-' + d.team && (nst.solo || k.indexOf('cv-esc-' + day + ':') === 0)) { try { if (JSON.parse(localStorage.getItem(k)).reward) order++; } catch (e) {} } });
+            var gr = S.escGrade(S.escRecord(nst).mistakes);
+            nst.reward = { amount: gr.amount, label: gr.label, mistakes: S.escRecord(nst).mistakes, order: order };
             out.reward = nst.reward;
             if (nst.solo) {
               var sx = FAKE_STUDENTS.filter(function (x) { return 'p:' + S.studentKey(x) === d.team; })[0];
               if (sx) { sx.points += nst.reward.amount; out.points = sx.points; }
-            }
+            } else (nst.who || []).forEach(function (w) { var fx = fakeStu(w); if (fx) fx.points += gr.amount; });
           }
           try { localStorage.setItem('cv-esc-' + d.team, JSON.stringify(nst)); } catch (e) {}
           return ok(out);
@@ -3084,6 +3133,7 @@ body.kb #stage { margin: 0 auto; }
       var rec = S.escRecord(st), left = E.minutes * 60 - rec.elapsed, over = !!st.startedAt && left < 0 && !st.finishedAt;
       var t = st.finishedAt ? escFmt(rec.total) : over ? '+' + escFmt(-left) : escFmt(left);
       document.querySelectorAll('.esc-time').forEach(function (el) { el.textContent = t; el.classList.toggle('over', over); });
+      document.querySelectorAll('.esc-missn').forEach(function (el) { el.textContent = rec.mistakes; });
       document.querySelectorAll('.esc-tlabel').forEach(function (el) { el.textContent = st.finishedAt ? '탈출 기록' : over ? '자정이 지났어! 서둘러!' : '자정까지'; });
       if (inRoom()) roomTick();
     }
@@ -3094,8 +3144,8 @@ body.kb #stage { margin: 0 auto; }
       document.getElementById('escTeams').innerHTML = E.teams.map(function (t) {
         return '<button data-team="' + t.id + '">' + Games.svg(t.char) + esc(t.name) + '</button>';
       }).join('');
-      document.getElementById('escMembers').innerHTML = [1, 2, 3, 4, 5].map(function (n) {
-        return '<input maxlength="6" placeholder="친구 ' + n + '" aria-label="팀원 ' + n + ' 이름" autocomplete="off">';
+      document.getElementById('escMembers').innerHTML = [1, 2].map(function (n) {
+        return '<input maxlength="8" placeholder="팀원 ' + n + ' 이름" aria-label="팀원 ' + n + ' 이름" autocomplete="off">';
       }).join('');
       document.getElementById('escCode').value = '';
       document.getElementById('escJoinErr').textContent = '';
@@ -3123,7 +3173,7 @@ body.kb #stage { margin: 0 auto; }
     });
     document.getElementById('escJoinCancel').onclick = function () { document.getElementById('escJoin').classList.remove('on'); };
     document.getElementById('escReset').onclick = function () {
-      E.teams.forEach(function (t) { try { localStorage.removeItem('cv-esc-' + t.id); } catch (e) {} });
+      try { Object.keys(localStorage).forEach(function (k) { if (k.indexOf('cv-esc-') === 0) localStorage.removeItem(k); }); } catch (e) {}
       toast('이 기기의 탈출 기록을 지웠어!');
     };
     document.getElementById('escJoinOk').onclick = function () {
@@ -3147,7 +3197,7 @@ body.kb #stage { margin: 0 auto; }
         me = student;
         team = { id: st.team, name: student.name, char: st.char || 'posu' };
       } else {
-        team = teamOf(st.team);
+        team = teamOf(String(st.team).split(':').pop());
         me = { name: team.name, grade: 0, teacher: '', points: 0, team: team.id };
       }
       document.body.classList.add('escape');
@@ -3186,7 +3236,8 @@ body.kb #stage { margin: 0 auto; }
     function story() {
       document.getElementById('escTeamLine').textContent = SOLO ? team.name + ' 선생님, 혼자서도 할 수 있지?' : team.name + ' · ' + st.members.join(', ');
       document.getElementById('escRules').innerHTML = '열쇠 ' + E.rooms.length + '개 · 제한 시간 ' + E.minutes + '분 · 방마다 ' + E.roomMinutes + '분 (' + E.autoHintMinutes + '분 지나면 산타가 힌트를 보내 줘)' +
-        (SOLO ? '<br>탈출하면 포인트를 받아서 마켓에서 쓸 수 있어!' : '<br>폰은 한 사람만! 방마다 돌아가면서 맡아 줘.');
+        '<br><b>실수 없이 탈출할수록 포인트가 커!</b> (실수 0번 10,000원 · 1~2번 8,000원 · 3~5번 6,000원 · 6번 이상 4,000원' + (SOLO ? ')' : ', 1인당)') +
+        '<br><small>실수 = 자물쇠·퀴즈 오답, 게임 실패, 직접 본 힌트, 넘어가기</small>';
       go('escopen');
     }
     document.getElementById('escStart').onclick = function () {
@@ -3200,8 +3251,8 @@ body.kb #stage { margin: 0 auto; }
       var cur = current(), n = E.rooms.length, html = '';
       html += '<div class="esc-hud"><div class="esc-hud-team">' + Games.svg(team.char) + '<b>' + esc(team.name) + '</b><button class="esc-out" data-escout="1">나가기</button></div>' +
         '<div class="esc-keys">' + keysHtml() + '</div>' +
-        '<div class="esc-hud-row"><span class="esc-tlabel">자정까지</span><b class="esc-time"></b></div>' +
-        '<div class="esc-next">' + (st.finishedAt ? (SOLO ? '<b>탈출 성공!</b> <button class="esc-town" data-esctown="1">마을로 놀러 가기</button>' : '<b>탈출 성공!</b> 문을 누르면 엔딩을 다시 볼 수 있어.') :
+        '<div class="esc-hud-row"><span class="esc-tlabel">자정까지</span><b class="esc-time"></b><span class="esc-miss">실수 <b class="esc-missn">0</b></span></div>' +
+        '<div class="esc-next">' + (st.finishedAt ? (SOLO ? '<b>탈출 성공!</b> <button class="esc-town" data-esctown="1">마을로 놀러 가기</button>' : '<b>탈출 성공!</b> <button class="esc-town" data-escout="1">각자 이름으로 마을 가기</button>') :
           cur < n ? '다음 목표: <b>' + (cur + 1) + '번 방 · ' + esc(E.rooms[cur].title) + '</b>' : '열쇠를 다 모았어! <b>중3으로 향하는 문</b>으로!') + '</div></div>';
       E.rooms.forEach(function (r, i) {
         var p = POS[r.building] || [50, 50];
@@ -3251,14 +3302,23 @@ body.kb #stage { margin: 0 auto; }
     function stopGame() { if (gameInst) { try { gameInst.stop(); } catch (e) {} gameInst = null; } }
     document.getElementById('roomBack').onclick = function () { stopGame(); go('map'); };
 
-    function hintKey(r) { return r.type === 'letters' ? r.id + '#' + (st.prog[r.id] || 0) : r.id; }
-    function hintText(r) { return r.type === 'letters' ? P.letters[Math.min(st.prog[r.id] || 0, P.letters.length - 1)].hint : r.hint; }
+    function roomMin(r) { return r.minutes || E.roomMinutes; }
+    function hintKey(r) { return r.type === 'letters' || r.type === 'games' ? r.id + '#' + (st.prog[r.id] || 0) : r.id; }
+    function hintText(r) {
+      if (r.type === 'letters') return P.letters[Math.min(st.prog[r.id] || 0, P.letters.length - 1)].hint;
+      if (r.type === 'games') return r.games[Math.min(st.prog[r.id] || 0, r.games.length - 1)].hint;
+      return r.hint;
+    }
+    function oops() { st.miss = (st.miss || 0) + 1; save(); tick(); flashMiss(); }
+    function flashMiss() {
+      document.querySelectorAll('.esc-miss, .room-miss').forEach(function (el) { el.classList.remove('hit'); void el.offsetWidth; el.classList.add('hit'); });
+    }
 
     // 방 시계: 자동 힌트, 제한 시간
     function roomTick() {
       var r = E.rooms[curRoom], t0 = st.roomStart[r.id], clock = document.getElementById('roomClock');
       if (!t0 || st.keys.indexOf(r.id) >= 0) { clock.textContent = ''; return; }
-      var sec = Math.floor((Date.now() - t0) / 1000), lim = E.roomMinutes * 60, ah = E.autoHintMinutes * 60;
+      var sec = Math.floor((Date.now() - t0) / 1000), lim = roomMin(r) * 60, ah = E.autoHintMinutes * 60;
       clock.textContent = '이 방 ' + escFmt(sec) + ' / ' + escFmt(lim);
       clock.className = 'room-clock' + (sec >= lim ? ' over' : sec >= ah ? ' warn' : '');
       if (anyModal()) return;
@@ -3284,17 +3344,17 @@ body.kb #stage { margin: 0 auto; }
       function show(t) { hintModal(t, hintText(r), '<button class="big-btn" data-hclose="1">알겠어!</button>', function (e) { if (e.target.closest('[data-hclose]')) closeHint(); }); }
       if (auto) { Games.sfx('coin'); show('산타가 힌트를 보내 줬어! (공짜)'); return; }
       if (st.hints[hk]) { show('산타의 힌트'); return; }
-      hintModal('산타의 힌트', '힌트를 보면 탈출 기록에 +' + escFmtLong(E.hintPenalty) + '이 더해져. 볼까?',
+      hintModal('산타의 힌트', '힌트를 직접 보면 실수 +1, 탈출 기록 +' + escFmtLong(E.hintPenalty) + '이야. 볼까?',
         '<button class="big-btn light" data-hclose="1">그만둘래</button><button class="big-btn" data-hshow="1">힌트 보기</button>',
         function (e) {
           if (e.target.closest('[data-hclose]')) closeHint();
-          if (e.target.closest('[data-hshow]')) { st.hints[hk] = true; save(); show('산타의 힌트'); }
+          if (e.target.closest('[data-hshow]')) { st.hints[hk] = true; save(); tick(); flashMiss(); show('산타의 힌트'); }
         });
     }
     document.getElementById('roomHint').onclick = function () { hint(false); };
     function offerSkip(r) {
       Games.sfx('bad');
-      hintModal('제한 시간 끝!', '이 방에서 ' + E.roomMinutes + '분이 지났어. 산타가 열쇠를 그냥 줄 수도 있대! 받으면 탈출 기록에 +' + escFmtLong(E.skipPenalty) + '이 더해져.',
+      hintModal('제한 시간 끝!', '이 방에서 ' + roomMin(r) + '분이 지났어. 산타가 열쇠를 그냥 줄 수도 있대! 받으면 실수 +1, 탈출 기록 +' + escFmtLong(E.skipPenalty) + '이야.',
         '<button class="big-btn light" data-hclose="1">조금 더 해볼래</button><button class="big-btn" data-skip="1">열쇠 받고 넘어가기</button>',
         function (e) {
           if (e.target.closest('[data-hclose]')) closeHint();
@@ -3303,7 +3363,7 @@ body.kb #stage { margin: 0 auto; }
     }
     document.getElementById('roomClock').addEventListener('click', function () {
       var r = E.rooms[curRoom], t0 = st.roomStart[r.id];
-      if (t0 && Date.now() - t0 >= E.roomMinutes * 60000 && st.keys.indexOf(r.id) < 0) offerSkip(r);
+      if (t0 && Date.now() - t0 >= roomMin(r) * 60000 && st.keys.indexOf(r.id) < 0) offerSkip(r);
     });
 
     function solved(r, skipped) {
@@ -3329,7 +3389,7 @@ body.kb #stage { margin: 0 auto; }
         setTimeout(ok, 800);
       } else {
         lock.classList.remove('shake'); void lock.offsetWidth; lock.classList.add('shake');
-        msg.textContent = '삐빅! 틀렸어. 다시 생각해 봐!'; Games.sfx('bad');
+        msg.textContent = '삐빅! 틀렸어. (실수 +1) 다시 생각해 봐!'; Games.sfx('bad'); oops();
       }
     }
     function lockHtml(inner) {
@@ -3356,11 +3416,16 @@ body.kb #stage { margin: 0 auto; }
         B.innerHTML = '<div class="rm-split"><div class="rm-paper"><p class="rm-intro">' + esc(r.intro) + '</p><ol class="rm-qs">' +
           P.qs.map(function (q) {
             return '<li>' + esc(q.q) + '<div class="rm-opts">' + q.a.map(function (a, j) { return '<span><i>' + (j + 1) + '</i>' + esc(a) + '</span>'; }).join('') + '</div></li>';
-          }).join('') + '</ol></div><div class="rm-lockside">' +
-          lockHtml('<div class="dials">' + vals.map(function (v, j) {
+          }).join('') + '</ol>' + (P.qs.length > 4 ? '<div class="rm-qmore" id="rmQmore">▼ 문제 ' + P.qs.length + '개! 아래로 내려서 끝까지 봐</div>' : '') + '</div><div class="rm-lockside">' +
+          lockHtml('<div class="dials n' + n + '">' + vals.map(function (v, j) {
             return '<div class="dial"><button data-d="' + j + '" data-s="1" aria-label="올리기">▲</button><b id="dial' + j + '">0</b><button data-d="' + j + '" data-s="-1" aria-label="내리기">▼</button></div>';
           }).join('') + '</div>') + '</div></div>';
         document.getElementById('rmMsg').textContent = '정답 번호를 문제 순서대로 맞추고 열어 봐!';
+        var qp = B.querySelector('.rm-paper'), qm = document.getElementById('rmQmore');
+        if (qm) {
+          var qchk = function () { qm.style.visibility = qp.scrollHeight - qp.clientHeight - qp.scrollTop > 8 ? 'visible' : 'hidden'; };
+          qp.addEventListener('scroll', qchk); setTimeout(qchk, 50);
+        }
         B.querySelectorAll('[data-d]').forEach(function (b) {
           b.onclick = function () { var j = +b.dataset.d; vals[j] = (vals[j] + Number(b.dataset.s) + 10) % 10; document.getElementById('dial' + j).textContent = vals[j]; Games.sfx('flip'); };
         });
@@ -3373,7 +3438,13 @@ body.kb #stage { margin: 0 auto; }
         for (var k = 0; k < n; k++) boxes += '<input maxlength="2" data-l="' + k + '" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="' + (k + 1) + '번째 글자">';
         var envs = P.letters.map(function (_, j) { return '<i class="' + (j < idx ? 'ok' : j === idx ? 'now' : '') + '">' + (j < idx ? '✓' : j + 1) + '</i>'; }).join('');
         var extra = '';
-        if (L.code) extra += '<div class="rm-code' + (L.kind === 'reverse' ? ' mirror' : '') + '">' + esc(L.code) + '</div>';
+        if (L.code) extra += '<div class="rm-code' + (L.kind === 'reverse' ? ' mirror' : '') + (L.kind === 'anagram' || L.kind === 'caesar' ? ' tiles' : '') + '">' +
+          (L.kind === 'anagram' || L.kind === 'caesar' ? L.code.split(' ').map(function (c) { return '<i>' + esc(c) + '</i>'; }).join('') : esc(L.code)) + '</div>';
+        if (L.kind === 'caesar') {
+          var ab = '';
+          for (var c0 = 0; c0 < 26; c0++) ab += '<i>' + String.fromCharCode(65 + c0) + '</i>';
+          extra += '<div class="rm-abcline">' + ab + '</div>';
+        }
         if (L.clues) extra += '<ol class="rm-clues">' + L.clues.map(function (c) {
           return '<li><b>' + esc(c.k) + '</b><span class="blanks"><span class="f">_</span> ' + c.w.slice(1).split('').map(function () { return '_'; }).join(' ') + '</span><em>(' + c.w.length + '글자)</em></li>';
         }).join('') + '</ol>';
@@ -3385,7 +3456,7 @@ body.kb #stage { margin: 0 auto; }
         if (L.clue) extra += '<div class="rm-clue1">' + esc(L.clue) + '</div>';
         B.innerHTML = '<div class="rm-split"><div class="rm-paper letter-paper"><div class="rm-ltitle"><span class="rm-envs">' + envs + '</span>편지 ' + (idx + 1) + ' / ' + total + ' · ' + esc(L.title) + '</div>' +
           '<div class="rm-eng">' + esc(L.letter).replace(/\n/g, '<br>') + '</div>' + extra + '</div>' +
-          '<div class="rm-lockside"><div class="rm-intro2">' + esc(r.intro) + '</div>' + lockHtml('<div class="letters">' + boxes + '</div>') + '</div></div>';
+          '<div class="rm-lockside"><div class="rm-intro2">' + esc(r.intro) + '</div>' + lockHtml('<div class="letters n' + n + '">' + boxes + '</div>') + '</div></div>';
         document.getElementById('rmMsg').textContent = '찾은 영어 단어를 넣고 열어 봐!';
         var ins = B.querySelectorAll('[data-l]'), tryBtn = document.getElementById('rmTry');
         ins.forEach(function (inp, j) {
@@ -3424,7 +3495,7 @@ body.kb #stage { margin: 0 auto; }
                 setTimeout(function () { qi++; if (qi >= P.qs.length) solved(r); else draw(); }, 700);
               } else {
                 b.classList.add('no'); b.disabled = true; Games.sfx('bad');
-                document.getElementById('rmMsg').textContent = '땡! 다시 골라 봐.';
+                document.getElementById('rmMsg').textContent = '땡! 실수 +1. 다시 골라 봐.'; oops();
               }
             };
           });
@@ -3482,20 +3553,78 @@ body.kb #stage { margin: 0 auto; }
         if (SOLO) card('산타의 선물 탑!', '선물이 아래 선물과 겹칠 때 눌러서 <b>' + r.goal + '층</b>을 쌓아 봐! 목숨은 ' + lives + '개야.', '시작!');
         else card('다 같이 쌓는 선물 탑!', esc(fill(r.intro, r)) + '<br>첫 번째 선수: <b>' + esc(who(0)) + '</b>', '시작!');
       },
+      games: function (B, r) {
+        var mem = st.members, n = mem.length, G = r.games;
+        function idx() { return st.prog[r.id] || 0; }
+        function att() { return st.prog[r.id + ':att'] || 0; }
+        function player() { return mem[att() % n]; }
+        B.innerHTML = '<div class="rm-game"><div class="rm-game-bar"><span class="gm-steps" id="gmSteps"></span><span id="gmGoal"></span>' +
+          '<span class="rm-turn" id="rmTurn"></span><span id="rmGameStats"></span></div><div class="rm-game-area" id="rmGameArea"></div></div>';
+        var area = document.getElementById('rmGameArea');
+        function bar() {
+          var i = idx(), g = G[Math.min(i, G.length - 1)];
+          document.getElementById('gmSteps').innerHTML = G.map(function (x, k) { return '<i class="' + (k < i ? 'ok' : k === i ? 'now' : '') + '">' + (k < i ? '✓ ' : (k + 1) + '. ') + esc(x.name) + '</i>'; }).join('');
+          document.getElementById('rmTurn').innerHTML = SOLO ? '' : '도전: <b>' + esc(player()) + '</b>';
+          document.getElementById('gmGoal').innerHTML = '';
+          document.getElementById('rmGameStats').innerHTML = '';
+        }
+        function card(title, text, btn, fn) {
+          stopGame(); area.innerHTML = '';
+          var o = document.createElement('div'); o.className = 'rm-pass';
+          o.innerHTML = '<div class="g-card"><div class="g-icon">' + Games.svg('gift') + '</div><h3>' + title + '</h3><p>' + text + '</p><button class="big-btn">' + btn + '</button></div>';
+          area.appendChild(o);
+          o.querySelector('button').onclick = function () { o.remove(); fn(); };
+        }
+        function pass(g, v) { return g.limit ? v >= 0 && v <= g.limit : v >= g.goal; }
+        function intro(prefix) {
+          var i = idx(), g = G[i];
+          bar();
+          card((prefix || '') + (i + 1) + '번째 게임 · ' + esc(g.name), g.rule + (SOLO ? '' : '<br>이번 도전: <b>' + esc(player()) + '</b> (폰을 넘겨 줘!)'), '시작!', play);
+        }
+        function play() {
+          var i = idx(), g = G[i];
+          bar();
+          var inst = Games.mount(area, g.game, {
+            goal: g.goal, lives: g.lives, limit: g.limit,
+            stats: function (h) { var el = document.getElementById('rmGameStats'); if (el) el.innerHTML = h; },
+            lifeLost: function () {},
+            end: function (v) {
+              setTimeout(function () {
+                if (!document.getElementById('rmGameArea') || idx() !== i) return;
+                stopGame();
+                st.prog[r.id + ':att'] = att() + 1;
+                if (pass(g, v)) {
+                  st.prog[r.id] = i + 1; save(); Games.sfx('win');
+                  if (i + 1 >= G.length) { solved(r); return; }
+                  intro('성공! 다음은 ');
+                } else {
+                  oops(); Games.sfx('bad');
+                  bar();
+                  card('아깝다! 실패 (실수 +1)', esc(g.name) + ' 다시 도전!' + (SOLO ? '' : '<br>이번엔 <b>' + esc(player()) + '</b> 차례야. 폰을 넘겨 줘!'), '다시 도전', play);
+                }
+              }, 700);
+            }
+          });
+          gameInst = inst;
+        }
+        if (idx() >= G.length) { solved(r); return; }
+        if (!idx() && !att()) card('게임랜드 4연속 도전!', esc(fill(r.intro, r)), '좋아!', function () { intro(); });
+        else intro();
+      },
       relay: function (B, r) {
         if (SOLO) return soloRelay(B, r);
-        var mem = st.members, n = mem.length;
+        var mem = st.members, n = mem.length, tname = st.teacher ? st.teacher + ' 선생님' : '선생님';
         function draw() {
           var k = st.relay.length;
           if (k >= n) return reveal();
-          var from = mem[k], to = mem[(k + 1) % n];
+          var from = mem[k], to = tname;
           B.innerHTML = '<div class="rm-split"><div class="rx-tree">' + treeSvg(n, k) + '<div class="rx-count">' + k + ' / ' + n + '명 완료</div></div>' +
             '<div class="rm-paper rx-card"><div class="rm-intro2" style="text-align:left">' + esc(r.intro) + '</div>' +
-            '<div class="rx-turn"><b>' + esc(from) + '</b> 차례! <span>→ ' + esc(to) + '에게</span></div>' +
+            '<div class="rx-turn"><b>' + esc(from) + '</b> 차례! <span>→ ' + esc(to) + '께</span></div>' +
             '<p class="rx-prompt">' + esc(r.prompt) + '</p>' +
-            '<textarea id="rxText" maxlength="60" placeholder="' + esc(to) + '에게 한 줄!"></textarea>' +
+            '<textarea id="rxText" maxlength="60" placeholder="' + esc(to) + '께 한 줄!"></textarea>' +
             '<div class="tw-foot"><span class="tw-err" id="rxErr"></span><span class="tw-len" id="rxLen">0 / 60</span></div>' +
-            '<button class="big-btn" id="rxNext">' + (k + 1 < n ? '다 썼어! ' + esc(to) + '에게 폰 넘기기' : '다 썼어! 트리에 불 켜기') + '</button></div></div>';
+            '<button class="big-btn" id="rxNext">' + (k + 1 < n ? '다 썼어! ' + esc(mem[k + 1]) + '에게 폰 넘기기' : '다 썼어! 트리에 불 켜기') + '</button></div></div>';
           var ta = document.getElementById('rxText');
           ta.addEventListener('input', function () { document.getElementById('rxLen').textContent = ta.value.length + ' / 60'; document.getElementById('rxErr').textContent = ''; });
           document.getElementById('rxNext').onclick = function () {
@@ -3546,10 +3675,11 @@ body.kb #stage { margin: 0 auto; }
     // ----- 마지막: 중3 문 -----
     function result() {
       var rec = S.escRecord(st), extra = [];
-      if (rec.paid) extra.push('힌트 ' + rec.paid + '번 +' + escFmtLong(rec.paid * E.hintPenalty));
-      if (rec.skips) extra.push('넘어가기 ' + rec.skips + '번 +' + escFmtLong(rec.skips * E.skipPenalty));
+      if (rec.wrong) extra.push('오답·실패 ' + rec.wrong + '번');
+      if (rec.paid) extra.push('힌트 ' + rec.paid + '번');
+      if (rec.skips) extra.push('넘어가기 ' + rec.skips + '번');
       return '<b>' + esc(team.name) + '</b> 탈출 기록<div class="esc-rec">' + escFmtLong(rec.total) + '</div><small>걸린 시간 ' + escFmtLong(rec.elapsed) +
-        (extra.length ? ' · ' + extra.join(' · ') : ' · 벌점 없이 탈출!') + '</small>';
+        ' · 실수 <b>' + rec.mistakes + '</b>번' + (extra.length ? ' (' + extra.join(' · ') + ')' : ' · 실수 없이 탈출!') + '</small>';
     }
     function finale() {
       go('door');
@@ -3562,7 +3692,8 @@ body.kb #stage { margin: 0 auto; }
         document.getElementById('escFinalTitle').textContent = '탈출 성공!!!';
         document.getElementById('escFinalText').textContent = '산타: "호호호, 졌다 졌어! 중3으로 가는 문을 열어 줄게!"';
         rw = rw || st.reward;
-        document.getElementById('escResult').innerHTML = result() + (rw ? '<div class="esc-reward">' + (rw.order ? rw.order + '번째로 탈출! ' : '') + '<b>+' + Number(rw.amount).toLocaleString() + '원</b>' + (SOLO ? '' : ' (1인당)') + '</div>' : '') +
+        document.getElementById('escResult').innerHTML = result() + (rw ? '<div class="esc-reward">' + (rw.label ? '★ ' + esc(rw.label) + '! ' : '') + '<b>+' + Number(rw.amount).toLocaleString() + '원</b>' + (SOLO ? '' : ' (1인당)') + '</div>' +
+          '<div class="esc-grade">' + (rw.order ? '오늘 ' + rw.order + '번째로 탈출 · ' : '') + (SOLO ? '마켓에서 바로 쓸 수 있어!' : '각자 이름으로 마을에 들어가면 마켓에서 쓸 수 있어!') + '</div>' : '') +
           (SOLO ? '<div class="esc-inbox" id="escInbox"></div>' : '');
         if (SOLO) api('escInbox', who()).then(function (r) {
           var box = document.getElementById('escInbox'); if (!box || !r.ok) return;
@@ -3591,7 +3722,14 @@ body.kb #stage { margin: 0 auto; }
       m.classList.add('on');
     }
 
-    function afterDoor() { if (active() && SOLO && st && st.finishedAt) { toVillage(); return true; } return false; }
+    function afterDoor() {
+      if (active() && st && st.finishedAt) {
+        if (SOLO) toVillage();
+        else { leave(); setTimeout(function () { toast('탈출 축하해!<br><span style="font-size:1.5cqw">이제 각자 이름이랑 초대코드로 마을에 들어가서 포인트를 써 봐!</span>'); }, 300); }
+        return true;
+      }
+      return false;
+    }
     return { active: active, route: route, renderMap: renderMap, resume: resume, afterDoor: afterDoor };
   })();
 
@@ -3608,18 +3746,18 @@ body.kb #stage { margin: 0 auto; }
         return '<div class="bd-node ' + cls + '"><i>' + (i < cur ? KEY_SVG : i + 1) + '</i>' + (many ? '' : '<span>' + esc(SHORT[i]) + '</span>') + '</div>';
       }).join('<b class="bd-line"></b>');
       var status;
-      if (st.finishedAt) status = '<div class="bd-done">탈출 성공!<div class="bd-rec">' + escFmt(rec.total) + '</div></div>';
+      if (st.finishedAt) status = '<div class="bd-done">탈출 성공!' + (st.reward && st.reward.label ? ' · ' + esc(st.reward.label) : '') + '<div class="bd-rec">' + escFmt(rec.total) + '</div>' + (st.reward ? '<div class="bd-pt">+' + Number(st.reward.amount).toLocaleString() + '원</div>' : '') + '</div>';
       else if (!st.startedAt) status = '<div class="bd-status">산타 편지 읽는 중…</div>';
       else if (cur >= n) status = '<div class="bd-status hot">열쇠 다 모음! 문 여는 중…</div>';
       else {
         var t0 = st.roomStart && st.roomStart[E.rooms[cur].id], rs = t0 ? Math.floor((Date.now() - t0) / 1000) : 0;
-        status = '<div class="bd-status' + (rs >= E.roomMinutes * 60 ? ' over' : '') + '">' + (cur + 1) + '번 방 <b>' + esc(E.rooms[cur].title) + '</b> ' + (t0 ? '도전 중 · ' + escFmt(rs) : '찾아가는 중') + '</div>';
+        status = '<div class="bd-status' + (rs >= (E.rooms[cur].minutes || E.roomMinutes) * 60 ? ' over' : '') + '">' + (cur + 1) + '번 방 <b>' + esc(E.rooms[cur].title) + '</b> ' + (t0 ? '도전 중 · ' + escFmt(rs) : '찾아가는 중') + '</div>';
       }
       return '<div class="bd-card' + (st.finishedAt ? ' fin' : '') + '">' + head +
         (many ? '' : '<div class="bd-mem">' + esc((st.members || []).join(' · ')) + '</div>') +
         '<div class="bd-keys">' + E.rooms.map(function (r) { return '<i class="' + (st.keys.indexOf(r.id) >= 0 ? 'on' : '') + '">' + KEY_SVG + '</i>'; }).join('') + '</div>' +
         '<div class="bd-path">' + path + '</div>' + status +
-        '<div class="bd-stats"><span>열쇠 <b>' + st.keys.length + '</b>/' + n + '</span><span>걸린 시간 <b>' + escFmt(rec.elapsed) + '</b></span><span>힌트 <b>' + rec.paid + '</b> · 넘어가기 <b>' + rec.skips + '</b></span></div></div>';
+        '<div class="bd-stats"><span>열쇠 <b>' + st.keys.length + '</b>/' + n + '</span><span>걸린 시간 <b>' + escFmt(rec.elapsed) + '</b></span><span>실수 <b>' + rec.mistakes + '</b></span></div></div>';
     }
     function rankOf(list) {
       var sorted = list.filter(function (x) { return x.st && x.st.startedAt; }).slice().sort(function (a, b) {

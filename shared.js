@@ -1,7 +1,7 @@
 /* 2026 M2 Christmas Village — 공용 규칙 (사이트와 Apps Script가 같이 씀) */
 var SHARED = (function () {
   var S = {};
-  S.VERSION = 21;                                   // 그림·파일을 바꾸면 1씩 올리기
+  S.VERSION = 22;                                   // 그림·파일을 바꾸면 1씩 올리기
   S.PROD_HOST = 'dybdaechim2.github.io';           // 이 주소에서만 진짜 서버 사용
   S.API_URL = 'https://script.google.com/macros/s/AKfycbws6HWkRqAcVTJAZoJkC4_BY-tcwDM-WSdOQqx7KpLG5KOk21sZrLxgOh5IYiPZNpnj/exec';                                  // Apps Script 웹 앱 주소 (2단계에서 넣음)
   S.TIMEOUT_MS = 25000;
@@ -207,67 +207,127 @@ var SHARED = (function () {
   // ※ 문제·정답은 선생님이 여기서 바꾸면 돼요 (나중엔 시트에서).
   //   c = 정답 보기 번호(0부터), fixed: true = 보기 순서를 섞지 않음
   S.ESCAPE = {
-    mode: 'solo',           // 'solo' = 개인전(각자 이름으로), 'team' = 팀전(팀 코드로)
-    reward: { perKey: 1000, finish: 2000, rank: [2000, 1000, 500] },   // 탈출 포인트 (1인당): 열쇠 1개당 + 탈출 보너스 + 탈출 순서 1·2·3등
-    minutes: 35,            // 자정까지 남은 시간(분)
-    roomMinutes: 7,         // 방마다 제한 시간(분). 지나면 '열쇠 받고 넘어가기' 가능
+    mode: 'team',           // 'solo' = 개인전(각자 이름으로), 'team' = 팀전(팀 코드 + 팀원 2명)
+    teamSize: 2,
+    // 등급제 포인트 (1인당). 실수 = 자물쇠·퀴즈 오답 + 게임 실패 + 직접 본 힌트 + 넘어가기
+    //   (4분 뒤 산타가 공짜로 보내 주는 힌트는 실수가 아님)
+    grades: [
+      { max: 0, amount: 10000, label: '완벽 탈출' },
+      { max: 2, amount: 8000, label: '멋진 탈출' },
+      { max: 5, amount: 6000, label: '탈출 성공' },
+      { max: 9999, amount: 4000, label: '간신히 탈출' }
+    ],
+    minutes: 45,            // 자정까지 남은 시간(분)
+    roomMinutes: 7,         // 방마다 제한 시간(분). 방에 minutes가 있으면 그게 우선
     autoHintMinutes: 4,     // 이 시간이 지나면 산타가 힌트를 공짜로 보내 줌
     hintPenalty: 60,        // 직접 본 힌트 1번당 기록에 더해지는 시간(초)
     skipPenalty: 120,       // 제한 시간 뒤 '넘어가기' 1번당 더해지는 시간(초)
     teams: [
-      { id: 't1', name: '루돌프 팀', char: 'posu', code: '1111' },
-      { id: 't2', name: '눈사람 팀', char: 'wabi', code: '2222' },
-      { id: 't3', name: '진저쿠키 팀', char: 'kkomi', code: '3333' }
+      { id: 't1', name: '루돌프 팀', char: 'posu', code: '3817' },
+      { id: 't2', name: '눈사람 팀', char: 'wabi', code: '5240' },
+      { id: 't3', name: '진저쿠키 팀', char: 'kkomi', code: '7163' },
+      { id: 't4', name: '썰매 팀', char: 'dibi', code: '2958' },
+      { id: 't5', name: '선물상자 팀', char: 'sora', code: '6402' },
+      { id: 't6', name: '양말 팀', char: 'bora', code: '9135' },
+      { id: 't7', name: '종소리 팀', char: 'posu', code: '4726' },
+      { id: 't8', name: '별빛 팀', char: 'wabi', code: '1589' },
+      { id: 't9', name: '트리 팀', char: 'kkomi', code: '8361' },
+      { id: 't10', name: '눈꽃 팀', char: 'dibi', code: '5097' }
     ],
     rooms: [
-      { id: 'quiz', building: 'quizhouse', title: '퀴즈하우스', sub: '선생님 탐구 영역', type: 'digits',
-        intro: '산타가 선생님에 대한 문제를 남겼어. 문제 순서대로 정답 번호를 금고에 맞추면 열려!',
+      { id: 'quiz', building: 'quizhouse', title: '퀴즈하우스', sub: '선생님 TMI 영역', type: 'digits', pick: 6,
+        intro: '산타가 선생님 TMI 문제를 남겼어. 문제 순서대로 정답 번호를 금고에 맞추면 열려! 틀리면 실수 +1이니까 신중하게!',
         questions: [
-          { q: '선생님이 제일 좋아하는 간식은?', a: ['마라탕', '떡볶이', '젤리', '아메리카노'], c: 1 },
-          { q: '선생님이 수업 중에 제일 많이 한 말은?', a: ['조용!', '숙제 했어?', '다시!', '단어 외웠어?'], c: 3 },
-          { q: '선생님의 MBTI는?', a: ['ENFP', 'ISTJ', 'INFJ', 'ESTP'], c: 0 },
-          { q: '선생님이 올해 제일 많이 간 곳은?', a: ['학원', '카페', '집', '편의점'], c: 2 }
+          { q: '선생님이 제일 좋아하는 음식은?', a: ['한식', '양식', '중식', '일식'], c: 0 },
+          { q: '선생님이 제일 싫어하는(못 먹는) 음식은?', a: ['생선', '오이', '가지', '당근'], c: 0 },
+          { q: '선생님의 MBTI는?', a: ['ISTJ', 'ENFP', 'INFJ', 'ESTP'], c: 0 },
+          { q: '선생님은 하루에 커피를 몇 잔 마실까?', a: ['0잔', '1잔', '2잔', '4잔'], c: 2, fixed: true },
+          { q: '선생님이 수업 중에 제일 많이 하는 말은?', a: ['조용히 해! 숙제 왜 못했어?', '단어 외웠어?', '다시 해 와!', '잘했어~'], c: 0 },
+          { q: '선생님이 제일 좋아하는 계절은?', a: ['봄', '여름', '가을', '겨울'], c: 1, fixed: true },
+          { q: '선생님이 학생 때 제일 좋아했던 과목은?', a: ['영어', '역사', '수학', '체육'], c: 1 },
+          { q: '선생님이 쉬는 날 제일 많이 하는 것은?', a: ['운동', '여행', '쉬기', '쇼핑'], c: 2 },
+          { q: '선생님은 학원에 뭘 타고 올까?', a: ['지하철', '버스', '자동차', '걸어서'], c: 2 },
+          { q: '선생님이 키우는(키우고 싶은) 동물은?', a: ['고양이', '강아지', '햄스터', '앵무새'], c: 1 },
+          { q: '선생님이 제일 가 보고 싶은 나라는?', a: ['스페인', '일본', '미국', '스위스'], c: 0 },
+          { q: '선생님이 제일 무서워하는 것은?', a: ['벌레', '귀신', '숙제 안 한 너희들', '높은 곳'], c: 2 },
+          { q: '선생님이 올해 크리스마스에 받고 싶은 선물은?', a: ['휴가', '명품 가방', '새 휴대폰', '꽃다발'], c: 0 },
+          { q: '선생님이 제일 좋아하는 아이스크림 맛은?', a: ['바닐라', '딸기', '민트초코', '초코'], c: 2 },
+          { q: '선생님이 제일 좋아하는 DYB 캐릭터는?', a: ['꼬미', '디비', '와비', '포수'], c: 1 }
         ],
-        hint: '1번 문제의 정답 보기 번호가 비밀번호의 첫 번째 숫자야. 보기 번호는 화면에 보이는 번호 그대로!' },
-      { id: 'post', building: 'post', title: '비밀 우체국', sub: '산타의 영어 편지', type: 'letters', perTeam: 2,
-        intro: '산타가 영어 편지를 보냈어. 편지마다 숨은 단어를 찾아 자물쇠에 넣어 봐!',
-        // kind: acrostic(뜻 → 첫 글자 모으기) / number(A=1 숫자 암호) / reverse(거꾸로 읽기) / blank(빈칸 채우기)
+        hint: '1번 문제의 정답 보기 번호가 비밀번호의 첫 번째 숫자야. 보기 번호는 화면에 보이는 번호 그대로! 틀린 자리는 안 알려 주니까 하나씩 다시 생각해 봐.' },
+      { id: 'post', building: 'post', title: '비밀 우체국', sub: '산타의 영어 암호 편지', type: 'letters', perTeam: 2,
+        intro: '산타가 영어 암호 편지를 보냈어. 편지를 끝까지 읽고 규칙을 찾아서 숨은 단어를 자물쇠에 넣어 봐!',
+        // kind: caesar(알파벳 밀기) / anagram(글자 섞기) / number(숫자 암호) / riddle(영어 수수께끼) / acrostic(첫 글자 모으기) / blank(문법 빈칸)
+        // ※ 두 개씩 짝지어 팀에 나눠 줘요 (1·2번, 3·4번 …). 종류가 겹치지 않게 순서를 섞어 두었어요.
         letters: [
-          { kind: 'acrostic', title: '첫 글자 모으기', answer: 'GIFTS',
-            letter: 'Dear M2,\nHo ho ho! I locked every door in the village.\nFind the English word for each clue below.\nPut the FIRST letters together, and the lock will open!\n— Naughty Santa',
-            clues: [{ k: '감사하는', w: 'grateful' }, { k: '상상하다', w: 'imagine' }, { k: '축제', w: 'festival' }, { k: '전통', w: 'tradition' }, { k: '놀라움', w: 'surprise' }],
-            hint: '첫 번째 단어는 G로 시작해. "감사하는" = grateful' },
-          { kind: 'number', title: '숫자 암호', answer: 'GOAL',
-            letter: 'Dear M2,\nI love secret codes! In my code, A = 1, B = 2, C = 3 ... Z = 26.\nWhat does every M3 student need?\n— Santa',
-            code: '7 · 15 · 1 · 12',
-            hint: '7번째 알파벳은 G야. 아래 표에서 숫자를 찾아 봐!' },
-          { kind: 'reverse', title: '거울 편지', answer: 'SNOW',
-            letter: 'Dear M2,\nOops! Rudolph wrote this line in a mirror.\nRead it from the END to the START!\n— Santa',
-            code: '.WONS SI DROWSSAP EHT',
-            hint: '맨 오른쪽 글자부터 왼쪽으로 읽어 봐. THE PASSWORD IS ...' },
-          { kind: 'blank', title: '빈칸 채우기', answer: 'STAR',
-            letter: 'Dear M2,\nOn top of every Christmas tree, there is a shining ____ .\nIt helps me find your houses at night!\n— Santa',
-            clue: '트리 꼭대기에서 반짝이는 것 (4글자)',
-            hint: '밤하늘에도 떠 있어. S로 시작해!' },
-          { kind: 'acrostic', title: '첫 글자 모으기', answer: 'BELLS',
-            letter: 'Dear M2,\nListen! Can you hear them ringing?\nFind the English word for each clue below.\nPut the FIRST letters together!\n— Santa',
-            clues: [{ k: '용감한', w: 'brave' }, { k: '즐기다', w: 'enjoy' }, { k: '도서관', w: 'library' }, { k: '떠나다', w: 'leave' }, { k: '성공', w: 'success' }],
-            hint: '첫 번째 단어는 B로 시작해. "용감한" = brave' },
-          { kind: 'number', title: '숫자 암호', answer: 'MILK',
-            letter: 'Dear M2,\nIn my code, A = 1, B = 2 ... Z = 26.\nWhat do I drink with cookies on Christmas Eve?\n— Santa',
-            code: '13 · 9 · 12 · 11',
-            hint: '13번째 알파벳은 M이야. 아래 표에서 숫자를 찾아 봐!' }
+          { kind: 'caesar', title: '알파벳 밀기 암호', answer: 'SLEIGH',
+            letter: 'Dear M2,\nRudolph hid my password with a secret rule:\nevery letter was moved THREE steps forward in the alphabet. (A → D, B → E ...)\nMove each letter BACK three steps, and you will find what I ride on!\n— Santa',
+            code: 'V O H L J K',
+            hint: 'V에서 알파벳을 세 칸 거꾸로 가면 S야. 아래 알파벳 줄을 보면서 하나씩 바꿔 봐!' },
+          { kind: 'anagram', title: '뒤죽박죽 편지', answer: 'CHIMNEY',
+            letter: 'Dear M2,\nOh no! My elves dropped the letters and mixed them up.\nPut them back in the right order.\nClue: I come down THIS into your house on Christmas Eve.\n— Santa',
+            code: 'Y M N H I C E',
+            hint: '지붕 위에 있는 "굴뚝"! C로 시작해.' },
+          { kind: 'number', title: '숫자 암호 (함정 주의)', answer: 'WISH',
+            letter: 'Dear M2,\nIn my code, A = 1, B = 2, C = 3 ... Z = 26.\nBut wait! I added 2 to every number to trick you.\nWhat do you make when you blow out the candles?\n— Santa',
+            code: '25 · 11 · 21 · 10',
+            hint: '숫자마다 2를 먼저 빼 봐. 25 − 2 = 23 → W!' },
+          { kind: 'riddle', title: '영어 수수께끼', answer: 'TOWEL',
+            letter: 'Dear M2,\nOnly smart students can solve my riddle:\n"What gets WETTER the more it DRIES?"\nThink about what you use after a shower.\n— Santa',
+            clue: '샤워하고 몸을 닦는 것 (5글자)',
+            hint: '몸을 말릴수록 자기는 젖는 것! T로 시작해.' },
+          { kind: 'acrostic', title: '첫 글자 모으기', answer: 'WINTER',
+            letter: 'Dear M2,\nFind the English word for each clue below.\nPut the FIRST letters together, and you will find my favorite season!\n— Santa',
+            clues: [{ k: '지혜', w: 'wisdom' }, { k: '발명하다', w: 'invent' }, { k: '자연', w: 'nature' }, { k: '전통', w: 'tradition' }, { k: '에너지', w: 'energy' }, { k: '책임', w: 'responsibility' }],
+            hint: '첫 번째 단어는 W로 시작해. "지혜" = wisdom' },
+          { kind: 'blank', title: '문법 빈칸', answer: 'FLEW',
+            letter: 'Dear M2,\nLast night, I ____ over your academy with my reindeer.\nWrite the right form of the verb "fly"!\n— Santa',
+            clue: 'Last night(어젯밤) → 과거형! fly의 과거형 (4글자)',
+            hint: 'fly - ____ - flown. F로 시작해!' },
+          { kind: 'caesar', title: '알파벳 밀기 암호', answer: 'CANDLE',
+            letter: 'Dear M2,\nThis time every letter was moved TWO steps forward. (A → C, B → D ...)\nMove each letter BACK two steps.\nIt gives light on a cake and on the table.\n— Santa',
+            code: 'E C P F N G',
+            hint: 'E에서 두 칸 거꾸로 가면 C야. 아래 알파벳 줄을 보면서 하나씩!' },
+          { kind: 'anagram', title: '뒤죽박죽 편지', answer: 'COOKIES',
+            letter: 'Dear M2,\nThe elves mixed up the letters again!\nPut them back in the right order.\nClue: Kids leave these with a glass of milk for me.\n— Santa',
+            code: 'S K I O C O E',
+            hint: '우유랑 같이 먹는 과자! C로 시작해.' },
+          { kind: 'number', title: '거꾸로 숫자 암호', answer: 'ANGEL',
+            letter: 'Dear M2,\nMy code is upside down this time: Z = 1, Y = 2, X = 3 ... A = 26.\nWho sits on top of some Christmas trees?\n— Santa',
+            code: '26 · 13 · 20 · 22 · 15',
+            hint: '27에서 숫자를 빼면 보통 순서가 돼. 27 − 26 = 1 → A!' },
+          { kind: 'riddle', title: '영어 수수께끼', answer: 'CLOCK',
+            letter: 'Dear M2,\nHere is a riddle for you:\n"I have HANDS, but I cannot clap.\nI have a FACE, but I cannot smile."\nWhat am I?\n— Santa',
+            clue: '벽에 걸려 있어 (5글자)',
+            hint: '시침·분침이 "손"이야. C로 시작해!' },
+          { kind: 'acrostic', title: '첫 글자 모으기', answer: 'GLOVES',
+            letter: 'Dear M2,\nFind the English word for each clue below.\nPut the FIRST letters together. You wear them on cold days!\n— Santa',
+            clues: [{ k: '정부', w: 'government' }, { k: '언어', w: 'language' }, { k: '기회', w: 'opportunity' }, { k: '방문하다', w: 'visit' }, { k: '환경', w: 'environment' }, { k: '해결책', w: 'solution' }],
+            hint: '첫 번째 단어는 G로 시작해. "정부" = government' },
+          { kind: 'blank', title: '문법 빈칸', answer: 'FASTER',
+            letter: 'Dear M2,\nRudolph is ______ than all the other reindeer.\nWrite the right form of "fast"!\n— Santa',
+            clue: 'than이 있으면 비교급! fast의 비교급 (6글자)',
+            hint: 'fast - ______ - fastest. 끝에 -er!' }
         ] },
-      { id: 'game', building: 'gameland', title: '게임랜드', sub: '다 같이 쌓는 선물 탑', type: 'game', game: 'stack',
-        goal: 10, turn: 2, lives: 3,
-        intro: '산타의 선물 탑을 다 같이 쌓아야 열쇠가 나와! 한 사람이 {turn}번씩 떨어뜨리고 다음 친구에게 폰을 넘겨. 목숨은 {lives}개, {goal}층이 목표야!',
-        hint: '선물이 아래 선물과 딱 겹칠 때 눌러. 다른 친구들도 "지금!" 하고 같이 외쳐 주면 쉬워져!' },
-      { id: 'tree', building: 'tree', title: '추억 트리', sub: '옆 친구에게 한 줄', type: 'relay',
-        intro: '트리에 불을 켜야 열쇠가 보여! 폰을 한 바퀴 돌리면서 각자 오른쪽 친구에게 한 줄씩 써 줘. 다 쓰면 트리에 불이 켜져!',
-        prompt: '올해 이 친구 덕분에 좋았던 점 한 가지!',
-        hint: '거창하지 않아도 돼. "단어 시험 때 응원해 줘서 고마웠어"처럼 짧게!' },
+      { id: 'game', building: 'gameland', title: '게임랜드', sub: '4개 게임 연속 도전', type: 'games', minutes: 12,
+        intro: '게임 4개를 차례로 다 깨야 열쇠가 나와! 게임마다 번갈아 가면서 한 사람씩 도전해. 실패하면 실수 +1, 다시 도전!',
+        games: [
+          { game: 'run', name: '달려라 포스', goal: 150, rule: '눈덩이·눈사람을 피해서 <b>150점</b>까지 달리기! (두 번 누르면 더 높이 점프)',
+            hint: '선물을 먹으면 10점씩! 장애물이 가까이 왔을 때 점프해. 두 번 연속 누르면 더 높이 뛰어.' },
+          { game: 'stack', name: '선물 쌓기', goal: 10, lives: 2, rule: '선물을 <b>10층</b>까지 쌓기! 목숨은 2개.',
+            hint: '선물이 아래 선물과 딱 겹칠 때 눌러. 옆 친구가 "지금!" 하고 외쳐 주면 쉬워져!' },
+          { game: 'whack', name: '캐릭터를 잡아라', goal: 25, rule: '30초 안에 <b>25점</b> 넘기기! 눈덩이를 누르면 -2점.',
+            hint: '눈덩이는 절대 누르지 마! 황금 포스는 +3점이야.' },
+          { game: 'memory', name: '메모리 카드', limit: 50, rule: '카드 짝 8개를 <b>50초 안에</b> 다 찾기! (첫 카드를 뒤집으면 시작)',
+            hint: '옆 친구가 카드 위치를 같이 외워 주면 훨씬 빨라!' }
+        ],
+        hint: '게임마다 힌트가 달라.' },
+      { id: 'tree', building: 'tree', title: '추억 트리', sub: '선생님께 한 줄', type: 'relay',
+        intro: '트리에 불을 켜야 열쇠가 보여! 두 사람 모두 선생님께 한 줄씩 써 줘. 다 쓰면 트리에 불이 켜지고, 선생님께 그대로 전달돼!',
+        prompt: '올해 선생님께 꼭 하고 싶었던 말 한 줄!',
+        hint: '거창하지 않아도 돼. "숙제 늦게 내서 죄송했어요. 1년 동안 감사했어요!"처럼 짧게!' },
       { id: 'gb', building: 'guestbook', title: '방명록', sub: '우리 반 고인물 테스트', type: 'quiz',
-        intro: '우리 반을 진짜 아는 사람만 풀 수 있는 문제야. 모두 맞혀야 열쇠가 나와!',
+        intro: '우리 반을 진짜 아는 사람만 풀 수 있는 문제야. 모두 맞혀야 열쇠가 나와! 틀리면 실수 +1.',
         questions: [
           { q: '올해 우리 반이 본 내신 시험은 몇 번?', a: ['2번', '3번', '4번', '5번'], c: 2, fixed: true },
           { q: '단어 재시가 제일 많았던 달은?', a: ['3월', '6월', '9월', '11월'], c: 1, fixed: true },
@@ -294,7 +354,7 @@ var SHARED = (function () {
   S.escRoomFor = function (teamId, room) {
     var E = S.ESCAPE, rnd = S.seeded(teamId + ':' + room.id);
     if (room.type === 'digits' || room.type === 'quiz') {
-      var qs = S.shuffle(room.questions, rnd).map(function (q) {
+      var qs = S.shuffle(room.questions, rnd).slice(0, room.pick || room.questions.length).map(function (q) {
         var idx = q.a.map(function (_, i) { return i; });
         if (!q.fixed) idx = S.shuffle(idx, rnd);
         return { q: q.q, a: idx.map(function (i) { return q.a[i]; }), c: idx.indexOf(q.c) };
@@ -303,24 +363,34 @@ var SHARED = (function () {
     }
     if (room.type === 'letters') {
       var k = 0, n = room.perTeam || 1, out = [];
-      E.teams.forEach(function (t, i) { if (t.id === teamId) k = i; });
+      var tid = String(teamId).split(':').pop();
+      E.teams.forEach(function (t, i) { if (t.id === tid) k = i; });
+      if (String(teamId).indexOf('p:') === 0) k = Math.floor(rnd() * 100);
       for (var j = 0; j < n; j++) out.push(room.letters[(k * n + j) % room.letters.length]);
       return { letters: S.shuffle(out, rnd) };
     }
     return {};
   };
-  // 탈출 기록 = 걸린 시간 + 직접 본 힌트 + 넘어가기
+  // 탈출 기록 = 걸린 시간 + 직접 본 힌트 + 넘어가기 / 실수 = 오답·게임 실패 + 직접 본 힌트 + 넘어가기
   S.escRecord = function (st) {
     var E = S.ESCAPE;
-    if (!st || !st.startedAt) return { elapsed: 0, paid: 0, skips: 0, total: 0 };
+    if (!st || !st.startedAt) return { elapsed: 0, paid: 0, skips: 0, wrong: 0, mistakes: 0, total: 0 };
     var el = Math.max(0, Math.floor(((st.finishedAt || Date.now()) - st.startedAt) / 1000));
     var free = st.free || {}, paid = Object.keys(st.hints || {}).filter(function (k) { return !free[k]; }).length;
-    var sk = Object.keys(st.skips || {}).length;
-    return { elapsed: el, paid: paid, skips: sk, total: el + paid * E.hintPenalty + sk * E.skipPenalty };
+    var sk = Object.keys(st.skips || {}).length, wrong = Number(st.miss) || 0;
+    return { elapsed: el, paid: paid, skips: sk, wrong: wrong, mistakes: wrong + paid + sk, total: el + paid * E.hintPenalty + sk * E.skipPenalty };
   };
-  S.escReward = function (keys, order) {
-    var R = S.ESCAPE.reward;
-    return keys * R.perKey + R.finish + (R.rank[order - 1] || 0);
+  S.escGrade = function (mistakes) {
+    var G = S.ESCAPE.grades;
+    for (var i = 0; i < G.length; i++) if (mistakes <= G[i].max) return { amount: G[i].amount, label: G[i].label, rank: i };
+    return { amount: G[G.length - 1].amount, label: G[G.length - 1].label, rank: G.length - 1 };
+  };
+  // 예전 이름 (호환): 열쇠 수는 안 씀
+  S.escReward = function (keys, order, st) { return S.escGrade(S.escRecord(st || {}).mistakes).amount; };
+  S.escDay = function (d) {
+    d = d || new Date();
+    var k = new Date(d.getTime() + (9 * 60 + d.getTimezoneOffset()) * 60000);   // 한국 날짜
+    return k.getFullYear() + '-' + ('0' + (k.getMonth() + 1)).slice(-2) + '-' + ('0' + k.getDate()).slice(-2);
   };
   S.escCurrent = function (st) {
     var R = S.ESCAPE.rooms;

@@ -280,7 +280,8 @@
           var dx = g.x - px, dy = g.y - cy;
           if (dx * dx + dy * dy < Math.pow(cr + H * 0.05, 2)) { g.got = true; S.gifts++; sfx('coin'); }
         });
-        ui.stats('점수 <b>' + score() + '</b> · 선물 <b>' + S.gifts + '</b>');
+        ui.stats('점수 <b>' + score() + '</b>' + (ui.goal ? ' / ' + ui.goal : '') + ' · 선물 <b>' + S.gifts + '</b>');
+        if (alive && ui.goal && score() >= ui.goal) { alive = false; sfx('perfect'); ui.end(score()); }
       }
       S.flakes.forEach(function (f) { f.y += f.v * dt; f.x -= 15 * dt; if (f.y > H) { f.y = -5; f.x = Math.random() * W; } });
 
@@ -516,12 +517,16 @@
     host.appendChild(grid);
     var open = [], lock = false, pairs = 0, moves = 0, start = null, timer;
     function sec() { return start ? Math.floor((performance.now() - start) / 1000) : 0; }
-    function show() { ui.stats('시간 <b>' + sec() + '</b>초 · 시도 <b>' + moves + '</b>번 · 찾은 짝 <b>' + pairs + '</b>/8'); }
+    function show() {
+      ui.stats((ui.limit ? '남은 시간 <b>' + Math.max(0, ui.limit - sec()) + '</b>초' : '시간 <b>' + sec() + '</b>초') + ' · 시도 <b>' + moves + '</b>번 · 찾은 짝 <b>' + pairs + '</b>/8');
+      if (ui.limit && start && pairs < 8 && sec() >= ui.limit && !lock2) { lock2 = lock = true; clearInterval(timer); sfx('hit'); ui.end(-1); }
+    }
+    var lock2 = false;
     show();
     timer = setInterval(show, 250);
     grid.addEventListener('click', function (e) {
       var c = e.target.closest('.mm-card');
-      if (!c || lock || c.classList.contains('open') || c.classList.contains('done')) return;
+      if (!c || lock || lock2 || c.classList.contains('open') || c.classList.contains('done')) return;
       if (!start) start = performance.now();
       c.classList.add('open'); sfx('flip'); open.push(c);
       if (open.length === 2) {
